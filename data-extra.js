@@ -9,6 +9,8 @@ window.INGREDIENTS.push(
   {id:"mushroom", name:"مشروم", emoji:"🍄", cat:"خضار", kind:"veg"},
   {id:"corn", name:"ذرة", emoji:"🌽", cat:"خضار", kind:"veg"},
   {id:"peas", name:"بازلاء", emoji:"🫛", cat:"خضار", kind:"veg"},
+  {id:"olive_oil", name:"زيت زيتون", emoji:"🫒", cat:"أساسيات", kind:"aroma"},
+  {id:"pine_nuts", name:"صنوبر", emoji:"🌰", cat:"حلويات", kind:"sweet"},
   {id:"radish", name:"فجل", emoji:"🌶️", cat:"خضار", kind:"veg"},
   {id:"lettuce", name:"خس", emoji:"🥬", cat:"خضار", kind:"veg"},
   {id:"arugula", name:"جرجير", emoji:"🌿", cat:"خضار", kind:"veg"},

@@ -223,26 +223,43 @@
       $("#resList").innerHTML = '<div class="empty"><span class="big">🧺</span>علّم على مكوناتك الأول من تاب «مكوناتي»، وبعدها هنقولك تعمل إيه.</div>';
       return;
     }
-    var list = RECIPES.filter(function (r) { return resCat === "الكل" || r.cats.indexOf(resCat) >= 0; });
-    list = sortRecipes(list);
-    $("#resCount").innerHTML = num(list.length) + " أكلة";
+    var all = sortRecipes(RECIPES.filter(function (r) { return resCat === "الكل" || r.cats.indexOf(resCat) >= 0; }));
     var readyN = 0, nearN = 0;
-    list.forEach(function (r) { var a = analysis(r); if (!a.miss.length) readyN++; else if (a.miss.length === 1) nearN++; });
+    all.forEach(function (r) { var a = analysis(r); if (!a.miss.length) readyN++; else if (a.miss.length === 1) nearN++; });
+    $("#resCount").innerHTML = num(all.length) + " أكلة";
     $("#resSum").innerHTML = "<b>" + num(readyN) + " أكلة جاهزة</b> دلوقتي" +
-      (nearN ? " · " + num(nearN) + " ناقصها حاجة واحدة" : "") +
-      " · والباقي مرتب من الأقل نواقص";
-    var html = list.length
-      ? list.map(cardHTML).join("")
-      : '<div class="empty"><span class="big">🍽️</span>مفيش أكلة في التصنيف دا بمكوناتك. جرّب تصنيف تاني.</div>';
+      (nearN ? " · " + num(nearN) + " ناقصها حاجة واحدة" : "");
+
+    var html = "";
     var sug = composeSuggestions();
     composedCache = {};
     if (sug.length) {
       sug.forEach(function (x) { composedCache[x.id] = x; });
       html += '<p class="section-title">اقتراحات تركيب من اللي عندك</p>' +
         '<p class="res-sum">مش أكلات جاهزة — دي تركيبات بتتعمل بمكوناتك، وكل واحدة بتقولك ناقصك إيه.</p>' +
-        sug.map(cardHTML).join("");
+        sug.slice(0, 4).map(cardHTML).join("");
+    }
+
+    var shown = all.filter(function (r) { return analysis(r).miss.length <= 2; });
+    if (shown.length < 4) shown = all.filter(function (r) { return analysis(r).miss.length <= 3; });
+    var rest = all.filter(function (r) { return shown.indexOf(r) < 0; });
+    if (!shown.length) shown = all.slice(0, 6);
+
+    html += '<p class="section-title">أكلات تنفع تعملها</p>';
+    html += shown.length ? shown.map(cardHTML).join("")
+      : '<div class="empty"><span class="big">🍽️</span>مفيش أكلة قريبة من مكوناتك في التصنيف دا.</div>';
+    if (rest.length) {
+      html += '<button class="btn btn-ghost" id="moreBtn" style="width:100%;margin-top:10px">وريني باقي الأكلات (' + num(rest.length) + ")</button>" +
+        '<div id="moreList" class="list" style="display:none;margin-top:10px">' + rest.map(cardHTML).join("") + "</div>";
     }
     $("#resList").innerHTML = html;
+    var mb = $("#moreBtn");
+    if (mb) mb.onclick = function () {
+      var ml = $("#moreList");
+      var open = ml.style.display !== "none";
+      ml.style.display = open ? "none" : "grid";
+      mb.textContent = open ? "وريني باقي الأكلات (" + rest.length + ")" : "اقفل الباقي";
+    };
   }
 
   /* ---------- browse ---------- */
