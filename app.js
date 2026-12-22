@@ -576,8 +576,12 @@
         var dn = donenessStep(used);
         if (dn) genSteps.push(dn);
       }
+      var dn2 = t.id === "eggah" ? { t: 71, n: "البيض" } : (donenessStep(used) ? (function () {
+        var w = null; used.forEach(function (id) { var rr = SAFETY.raw[id]; if (rr && (!w || rr.t > w.t)) w = rr; }); return w;
+      })() : null);
       var recipe = {
         id: "c-" + t.id + "-" + used.join("-"), name: t.title(p), emoji: t.emoji,
+        safety: dn2 ? { temp: dn2.t, name: dn2.n } : null,
         cats: [], cuisine: "تركيبة من عندك", desc: "مقترح من مكوناتك: " + list(used),
         ing: ingList, time: t.time, serves: 4,
         methods: [{ name: "طريقة التركيب", time: t.time, serves: 4, steps: genSteps }]
