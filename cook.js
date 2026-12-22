@@ -67,6 +67,7 @@
     $("#cookName").textContent = d.name || "طبخ";
     $("#cookOverlay").classList.add("on");
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     requestWakeLock();
     renderStep();
   }
@@ -75,6 +76,7 @@
     var o = $("#cookOverlay");
     if (o) o.classList.remove("on");
     document.body.style.overflow = "";
+    document.documentElement.style.overflow = "";
     releaseWakeLock();
   }
 
