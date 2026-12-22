@@ -1,5 +1,14 @@
 /* مكونات إضافية + جدول البدائل */
 window.INGREDIENTS.push(
+  {id:"strawberry", name:"فراولة", emoji:"🍓", cat:"فواكه", kind:"sweet"},
+  {id:"mango", name:"مانجو", emoji:"🥭", cat:"فواكه", kind:"sweet"},
+  {id:"olives", name:"زيتون", emoji:"🫒", cat:"أساسيات", kind:"aroma"},
+  {id:"karkade", name:"كركديه", emoji:"🌺", cat:"مشروبات", kind:"aroma"},
+  {id:"tamarind", name:"تمر هندي", emoji:"🌰", cat:"مشروبات", kind:"sweet"},
+  {id:"mombar_casing", name:"ممبار (مصران)", emoji:"🌭", cat:"بروتين", kind:"protein"},
+  {id:"taro", name:"قلقاس", emoji:"🥔", cat:"خضار", kind:"veg"},
+  {id:"leek", name:"كرات", emoji:"🌿", cat:"خضار", kind:"veg"},
+  {id:"molokhia_frozen", name:"ملوخية مجمدة", emoji:"🌿", cat:"خضار", kind:"veg"},
   {id:"greenbeans", name:"فاصوليا خضرا", emoji:"🫛", cat:"خضار", kind:"veg"},
   {id:"cauliflower", name:"قرنبيط", emoji:"🥦", cat:"خضار", kind:"veg"},
   {id:"broccoli", name:"بروكلي", emoji:"🥦", cat:"خضار", kind:"veg"},
