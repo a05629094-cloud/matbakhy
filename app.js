@@ -296,7 +296,7 @@
       var text = r.name + " — مطبخي\n" + r.ing.map(function (it) {
         var nm = ingById[it.id] ? ingById[it.id].name : it.id;
         return "• " + nm + ": " + qtyText(it, factor);
-      }).join("\n") + "\n\n" + location.origin + "/" + r.id + ".html";
+      }).join("\n") + "\n\n" + location.origin + "/" + r.id;
       if (navigator.share) navigator.share({ title: r.name, text: text }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast("اتنسخت الوصفة"); });
     };
