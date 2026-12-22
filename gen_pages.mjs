@@ -7,7 +7,7 @@ const BASE = "https://matbakhy-app.pages.dev";
 const here = path.dirname(new URL(import.meta.url).pathname);
 process.chdir(here);
 
-const DATA_FILES = ["data.js", "data-extra.js", "data-recipes-2.js", "data-recipes-3.js", "data-recipes-4.js", "data-recipes-5.js"];
+const DATA_FILES = ["data.js", "data-extra.js", "data-recipes-2.js", "data-recipes-3.js", "data-recipes-4.js", "data-recipes-5.js", "safety.js"];
 const win = { INGREDIENTS: [], RECIPES: [] };
 for (const f of DATA_FILES) {
   if (!fs.existsSync(f)) continue;
@@ -68,6 +68,8 @@ html[data-theme="dark"] .st-cta{color:#0c1813}
 .st-rel{display:flex;flex-wrap:wrap;gap:8px}
 .st-rel a{font-size:13.5px;color:var(--ink);background:var(--surface);border:1px solid var(--line);padding:7px 12px;border-radius:999px;text-decoration:none}
 .st-m{font-size:13px;color:var(--muted);margin:2px 0 0}
+.block.safety{border-color:var(--gold);background:var(--gold-soft)}
+.block.safety h3{color:var(--gold)}
 </style>
 <script type="application/ld+json">${o.ld}</script>
 </head>
@@ -82,6 +84,7 @@ html[data-theme="dark"] .st-cta{color:#0c1813}
     <a class="st-cta" href="/">افتح مطبخي واعرف ناقصك إيه</a>
   </div>
   <div class="block"><h3>المقادير (<bdi>${o.serves}</bdi> أفراد)</h3><div class="ing-list">${o.ings}</div></div>
+  ${o.safety}
   ${o.methods}
   <div class="block"><h3>أكلات تانية تعجبك</h3><div class="st-rel">${o.rel}</div></div>
   <p class="credit">مطبخي · إعداد: علي أحمد</p>
@@ -114,6 +117,7 @@ for (const r of RECIPES) {
     title: `${r.name} — مقادير وطريقة العمل بالعامية | مطبخي`, descAttr: esc(desc), url,
     ld: JSON.stringify(ld), emoji: r.emoji, name: r.name, desc: r.desc || "", time: m0.time, serves: m0.serves || r.serves,
     catpills, ings, methods: methodsHtml, rel,
+    safety: r.safety ? `<div class="block safety"><h3>سلامة الطعام</h3><p class="res-sum">${esc(r.safety.name)} لازم يوصل <bdi>${r.safety.temp}</bdi>°م من جوه قبل الأكل (ترمومتر مطبخ). الوقت فوق تقديري مش ضمان.</p><p class="res-sum">المرجع: USDA / foodsafety.gov — درجات الاستواء الآمنة.</p></div>` : "",
   }));
 }
 
