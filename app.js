@@ -347,6 +347,12 @@
       m.steps.map(function (s) { return '<div class="step"><span>' + s + "</span></div>"; }).join("") +
       "</div></div>";
 
+    if (r.safety) {
+      html += '<div class="block safety"><h3>سلامة الطعام</h3>' +
+        '<p class="res-sum">' + (r.safety.name || "البروتين") + " لازم يوصل " + num(r.safety.temp) + "°م من جوه قبل الأكل (ترمومتر مطبخ). الوقت فوق تقديري مش ضمان." +
+        '</p><p class="res-sum">المرجع: USDA / foodsafety.gov — درجات الاستواء الآمنة.</p></div>';
+    }
+
     html += '<div class="rp-actions">' +
       '<button class="btn' + (favs[r.id] ? " btn-primary" : "") + '" id="favBtn">' +
       (favs[r.id] ? ICO.heartOn + ' في المفضلة' : ICO.heart + ' ضيف للمفضلة') + "</button>" +
@@ -403,9 +409,19 @@
   var STUFF_VEG = { zucchini: 1, eggplant: 1, pepper: 1, cabbage: 1, vineleaves: 1, tomato: 1 };
   var EXTRA = { onion: 1, garlic: 1, tomato: 1, oil: 1, salt: 1, pepper: 1, spices: 1 };
 
+  var SAFETY = window.SAFETY || { raw: {} };
   function mainProtein(list) {
-    var noEgg = list.filter(function (id) { return id !== "eggs"; });
-    return noEgg.length ? noEgg : list;
+    var safe = list.filter(function (id) { return SAFETY.raw[id] && id !== "eggs"; });
+    return safe;
+  }
+  function donenessStep(ids) {
+    var worst = null;
+    ids.forEach(function (id) {
+      var r = SAFETY.raw[id];
+      if (r && (!worst || r.t > worst.t)) worst = { t: r.t, n: r.n };
+    });
+    if (!worst) return null;
+    return "قبل ما تاكل، اتأكد إن " + worst.n + " وصلت " + worst.t + "°م من جوه بترمومتر مطبخ. الوقت اللي فوق تقديري مش ضمان — لو مفيش ترمومتر: العصارة تطلع صافية والسمك يتفتت بالشوكة.";
   }
   function pickedByKind() {
     var out = { protein: [], sea: [], veg: [], starch: [], dairy: [], aroma: [], sweet: [] };
@@ -425,7 +441,7 @@
         return [
           "قطّع " + pr + " قطع متوسطة، وحمّره في شوية زيت مع بصل وثوم لحد ما لونه يتغير.",
           "ضيف " + v + " مقطّع وصلصة طماطم وبهارات وملح، وقلّب دقيقتين.",
-          "اسكب نص كوب مية، وغطّي الطاجن، ودخّله فرن على ٢٠٠ لمدة ٣٥ دقيقة.",
+          "اسكب نص كوب مية، وغطّي الطاجن، ودخّله فرن على ٢٠٠ — حوالي ٣٥ دقيقة تقديريًا.",
           "شيل الغطا وسيبه ١٠ دقايق كمان لحد ما الوش يحمّر.",
           "قدّمه سخن مع عيش أو رز."
         ];
@@ -449,7 +465,7 @@
           "تبّل " + nm(p.protein[0]) + " بملح وفلفل وبهارات وشوية زيت.",
           "رصّ في صينية: بصل، وبعدها " + nm(p.starch[0]) + "، وبعدها البروتين، وبعدها طماطم.",
           "اخلط صلصة طماطم مع ٢ كوب مية واسكبها في الصينية.",
-          "غطّي بفويل ودخّلها فرن ٢٠٠ لمدة ٤٠ دقيقة، وبعدها شيل الفويل و١٠ دقايق لحد ما تتحمر."
+          "غطّي بفويل ودخّلها فرن ٢٠٠ — حوالي ٤٠ دقيقة تقديريًا — وبعدها شيل الفويل ١٠ دقايق لحد ما تتحمر."
         ];
       } },
     { id: "fry", needs: ["veg"], emoji: "🍳", time: 25,
@@ -553,11 +569,18 @@
       if (t.id === "eggah") ingList.push({ id: "eggs", n: 4, u: "حبة" });
       if (t.id === "mahshi") ingList.push({ id: "rice", n: 2, u: "كوب" });
       extras.forEach(function (id) { ingList.push({ id: id, t: "حسب الذوق" }); });
+      var genSteps = t.steps(p).slice();
+      if (t.id === "eggah") {
+        genSteps.push("تأكد إن البيض استوى كويس: البياض والصفار يتماسكوا (٧١°م لو بتستخدم ترمومتر).");
+      } else {
+        var dn = donenessStep(used);
+        if (dn) genSteps.push(dn);
+      }
       var recipe = {
         id: "c-" + t.id + "-" + used.join("-"), name: t.title(p), emoji: t.emoji,
         cats: [], cuisine: "تركيبة من عندك", desc: "مقترح من مكوناتك: " + list(used),
         ing: ingList, time: t.time, serves: 4,
-        methods: [{ name: "طريقة التركيب", time: t.time, serves: 4, steps: t.steps(p) }]
+        methods: [{ name: "طريقة التركيب", time: t.time, serves: 4, steps: genSteps }]
       };
       out.push(recipe);
     });
