@@ -231,3 +231,27 @@ html[data-theme="dark"] .toast{color:#0c1813}
 .add-chip{position:relative;padding-left:26px}
 .add-chip em{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:800;color:var(--green)}
 .add-chip.added em::after{content:"✓"}
+
+/* ---- cooking mode ---- */
+.cook-overlay{position:fixed;inset:0;background:var(--bg);z-index:200;display:none;flex-direction:column}
+.cook-overlay.on{display:flex}
+.cook-top{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+.cook-x{border:0;background:none;font-size:20px;color:var(--muted);cursor:pointer;padding:4px 8px}
+.cook-name{flex:1;font-weight:800;font-size:16px;color:var(--green)}
+.cook-count{font-size:13px;color:var(--muted)}
+.cook-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px 20px;overflow-y:auto}
+.cook-step{font-size:30px;line-height:1.65;font-weight:700;color:var(--ink);text-align:center}
+.cook-timerline{margin-top:26px;text-align:center}
+.cook-timerbtn{border:1.5px solid var(--green);background:transparent;color:var(--green);font:inherit;font-weight:800;font-size:16px;border-radius:14px;padding:12px 18px;cursor:pointer}
+.cook-bottom{display:flex;gap:10px;padding:14px 16px 22px;border-top:1px solid var(--line);background:var(--surface)}
+.cook-nav{flex:1;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:800;font-size:16px;border-radius:14px;padding:14px;cursor:pointer}
+.cook-main{background:var(--green);border-color:var(--green);color:#fff}
+.timer-bar{position:fixed;left:0;right:0;bottom:0;display:none;gap:8px;padding:10px 12px;background:#123f2c;overflow-x:auto;z-index:210}
+.timer-bar.on{display:flex}
+.tmr{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:12px;padding:8px 10px;color:#fff;white-space:nowrap}
+.tmr.done{background:#e0a92b;color:#1b1b13}
+.tmr-l{font-size:12px;opacity:.85}
+.tmr-v{font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+.tmr-x{border:0;background:none;color:inherit;font-size:14px;cursor:pointer;opacity:.8}
+.mb-toast{position:fixed;left:50%;bottom:86px;transform:translate(-50%,14px);background:#123f2c;color:#fff;padding:11px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:300;max-width:88vw;text-align:center}
+.mb-toast.on{opacity:1;transform:translate(-50%,0)}
