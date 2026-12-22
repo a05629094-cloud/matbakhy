@@ -1,3 +1,4 @@
+html,body{max-width:100%;overflow-x:hidden}
 :root{
   --cream:#f8f3e7; --surface:#fffdf7; --surface-2:#f1e9d8;
   --green:#123f2c; --green-2:#1c5a3f; --green-soft:#e2ecdf;
@@ -233,20 +234,20 @@ html[data-theme="dark"] .toast{color:#0c1813}
 .add-chip.added em::after{content:"✓"}
 
 /* ---- cooking mode ---- */
-.cook-overlay{position:fixed;inset:0;background:var(--bg);z-index:200;display:none;flex-direction:column}
+.cook-overlay{position:fixed;inset:0;width:100%;height:100%;background:var(--cream);color:var(--ink);z-index:9999;display:none;flex-direction:column;overflow:hidden}
 .cook-overlay.on{display:flex}
-.cook-top{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+.cook-top{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
 .cook-x{border:0;background:none;font-size:20px;color:var(--muted);cursor:pointer;padding:4px 8px}
 .cook-name{flex:1;font-weight:800;font-size:16px;color:var(--green)}
 .cook-count{font-size:13px;color:var(--muted)}
-.cook-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px 20px;overflow-y:auto}
+.cook-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px 20px;overflow-y:auto;background:var(--cream)}
 .cook-step{font-size:30px;line-height:1.65;font-weight:700;color:var(--ink);text-align:center}
 .cook-timerline{margin-top:26px;text-align:center}
 .cook-timerbtn{border:1.5px solid var(--green);background:transparent;color:var(--green);font:inherit;font-weight:800;font-size:16px;border-radius:14px;padding:12px 18px;cursor:pointer}
-.cook-bottom{display:flex;gap:10px;padding:14px 16px 22px;border-top:1px solid var(--line);background:var(--surface)}
+.cook-bottom{display:flex;gap:10px;padding:14px 16px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}
 .cook-nav{flex:1;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:800;font-size:16px;border-radius:14px;padding:14px;cursor:pointer}
 .cook-main{background:var(--green);border-color:var(--green);color:#fff}
-.timer-bar{position:fixed;left:0;right:0;bottom:0;display:none;gap:8px;padding:10px 12px;background:#123f2c;overflow-x:auto;z-index:210}
+.timer-bar{position:fixed;left:0;right:0;bottom:0;display:none;gap:8px;padding:10px 12px;background:#123f2c;overflow-x:auto;z-index:10000}
 .timer-bar.on{display:flex}
 .tmr{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:12px;padding:8px 10px;color:#fff;white-space:nowrap}
 .tmr.done{background:#e0a92b;color:#1b1b13}
