@@ -10,6 +10,11 @@
   var LS_PICK = "matbakhy.picked.v1";
   var LS_FAV = "matbakhy.favs.v1";
   var LS_THEME = "matbakhy.theme.v1";
+  var LS_SHOP = "matbakhy.shop.v1";
+  var LS_COOKED = "matbakhy.cooked.v1";
+  var LS_RATING = "matbakhy.rating.v1";
+  var LS_BAN = "matbakhy.ban.v1";
+  var LS_FILTER = "matbakhy.filter.v1";
 
   var ICO = {
     moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13.3A8.2 8.2 0 1 1 10.7 3.5a6.7 6.7 0 0 0 9.8 9.8z"/></svg>',
@@ -32,6 +37,11 @@
   (load(LS_PICK, []) || []).forEach(function (id) { picked[id] = 1; });
   var favs = {};
   (load(LS_FAV, []) || []).forEach(function (id) { favs[id] = 1; });
+  var shop = load(LS_SHOP, []) || [];          // [{id,name,note}]
+  var cooked = load(LS_COOKED, {}) || {};      // {recipeId: {n, last}}
+  var ratings = load(LS_RATING, {}) || {};     // {recipeId: stars}
+  var banned = load(LS_BAN, []) || [];         // ingredient ids he doesn't want
+  var filters = load(LS_FILTER, {}) || { time: "any", effort: "any", light: false, noOven: false };
 
   var SUBS = window.SUBS || {};
   var ingById = {};
@@ -111,6 +121,36 @@
     var n = it.n * factor;
     var q = fmtQty(n);
     return (q ? q + " " : "") + (it.u || "");
+  }
+  function isLight(r) { return (r.kcal || kcalEstimate(r)) <= 450; }
+  function needsOven(r) {
+    var txt = (r.methods || []).map(function (m) { return (m.steps || []).join(" "); }).join(" ");
+    return /فرن|شواية|شوّح|صينية/.test(txt);
+  }
+  function passFilters(r) {
+    var t = (r.methods && r.methods[0] && r.methods[0].time) || r.time || 0;
+    if (filters.time === "30" && t > 30) return false;
+    if (filters.time === "60" && t > 60) return false;
+    if (filters.effort === "easy" && t > 35) return false;
+    if (filters.effort === "long" && t < 45) return false;
+    if (filters.light && !isLight(r)) return false;
+    if (filters.noOven && needsOven(r)) return false;
+    if (banned.length && r.ing.some(function (i) { return banned.indexOf(i.id) >= 0; })) return false;
+    return true;
+  }
+  function inShop(id) { return shop.some(function (x) { return x.id === id; }); }
+  function addShop(id, note) {
+    if (inShop(id)) return false;
+    shop.push({ id: id, note: note || "" });
+    save(LS_SHOP, shop);
+    return true;
+  }
+  function shopText() {
+    var lines = shop.map(function (x) {
+      var nm = ingById[x.id] ? ingById[x.id].name : x.id;
+      return "• " + nm + (x.note ? " (" + x.note + ")" : "");
+    });
+    return "قائمة مشترياتي من مطبخي:\n" + lines.join("\n");
   }
   function badgeFor(r) {
     var a = analysis(r);
@@ -223,7 +263,8 @@
       $("#resList").innerHTML = '<div class="empty"><span class="big">🧺</span>علّم على مكوناتك الأول من تاب «مكوناتي»، وبعدها هنقولك تعمل إيه.</div>';
       return;
     }
-    var all = sortRecipes(RECIPES.filter(function (r) { return resCat === "الكل" || r.cats.indexOf(resCat) >= 0; }));
+    renderFilters($("#resFilters"));
+    var all = sortRecipes(RECIPES.filter(function (r) { return passFilters(r) && (resCat === "الكل" || r.cats.indexOf(resCat) >= 0); }));
     var readyN = 0, nearN = 0;
     all.forEach(function (r) { var a = analysis(r); if (!a.miss.length) readyN++; else if (a.miss.length === 1) nearN++; });
     $("#resCount").innerHTML = num(all.length) + " أكلة";
@@ -265,8 +306,10 @@
   /* ---------- browse ---------- */
   var browseCat = "الكل";
   function renderBrowse() {
+    renderFilters($("#browseFilters"));
     var q = norm($("#recSearch").value);
     var list = RECIPES.filter(function (r) {
+      if (!passFilters(r)) return false;
       if (browseCat !== "الكل" && r.cats.indexOf(browseCat) < 0) return false;
       if (!q) return true;
       if (norm(r.name).indexOf(q) >= 0) return true;
@@ -326,13 +369,17 @@
         ? '<div class="chips">' + miss.map(function (i) {
             var nm = ingById[i] ? ingById[i].name : i;
             var hint = missingHint(i);
-            return '<span class="chip miss-chip"><b>' + nm + "</b>" + (hint ? "<i>" + hint + "</i>" : "") + "</span>";
+            return '<button class="chip miss-chip add-chip" data-addshop="' + i + '"><b>' + nm + "</b>" + (hint ? "<i>" + hint + "</i>" : "") + '<em>+</em></button>';
           }).join("") + "</div>"
-        : '<p class="ok-line">كل حاجة عندك ✅ يلا نعملها.</p>') + "</div>";
+        : '<p class="ok-line">كل حاجة عندك ✅ يلا نعملها.</p>') +
+      (miss.length ? '<button class="btn btn-ghost" id="addAllShop" style="width:100%;margin-top:10px">🛒 ضيف الناقص كله لقائمة المشتريات</button>' : "") +
+      "</div>";
 
-    html += '<div class="block"><h3>المقادير</h3><div class="serv-row"><span class="lbl">المقاس:</span>' +
-      servOptsFor(base).map(function (sv) { return '<button class="serv' + (sv === serv ? " on" : "") + '" data-serv="' + sv + '">' + num(sv) + "</button>"; }).join("") +
-      '<span class="lbl">أفراد</span></div><div class="ing-list" style="margin-top:12px">' +
+    html += '<div class="block"><h3>المقادير</h3><div class="serv-row"><span class="lbl">لعدد:</span>' +
+      '<button class="serv step-btn" data-servstep="-1">−</button>' +
+      '<input class="serv-input" id="servInput" type="number" inputmode="numeric" min="1" max="60" value="' + serv + '">' +
+      '<button class="serv step-btn" data-servstep="1">+</button>' +
+      '<span class="lbl">أفراد' + (factor > 1.05 ? ' · الوقت ≈ ' + num(scaledTime(m.time, factor)) + ' دقيقة' : "") + '</span></div><div class="ing-list" style="margin-top:12px">' +
       r.ing.map(function (it) {
         var nm = ingById[it.id] ? ingById[it.id].name : it.id;
         var have = STAPLES[it.id] || picked[it.id];
@@ -342,7 +389,7 @@
       }).join("") + "</div></div>";
 
     html += '<div class="block"><h3>' + (r.methods.length > 1 ? m.name : "الخطوات") + "</h3>" +
-      '<p class="res-sum">' + num(m.time) + " دقيقة · " + num(serv) + " أفراد</p>" +
+      '<p class="res-sum">' + num(scaledTime(m.time, factor)) + " دقيقة" + (factor > 1.05 ? " (تقديري للكمية دي)" : "") + " · " + num(serv) + " أفراد</p>" +
       '<div class="steps">' +
       m.steps.map(function (s) { return '<div class="step"><span>' + s + "</span></div>"; }).join("") +
       "</div></div>";
@@ -356,7 +403,11 @@
     html += '<div class="rp-actions">' +
       '<button class="btn' + (favs[r.id] ? " btn-primary" : "") + '" id="favBtn">' +
       (favs[r.id] ? ICO.heartOn + ' في المفضلة' : ICO.heart + ' ضيف للمفضلة') + "</button>" +
-      '<button class="btn" id="shareBtn">' + ICO.share + ' شارك</button></div>';
+      '<button class="btn" id="shareBtn">' + ICO.share + ' شارك</button>' +
+      '<button class="btn" id="cookedBtn">🍳 ' + (cooked[r.id] ? "طبختها تاني" : "طبختها") + "</button></div>" +
+      '<div class="block"><h3>تقييمك</h3><div class="stars-row" id="starRow">' +
+      [1,2,3,4,5].map(function (n) { return '<button class="star' + ((ratings[r.id]||0) >= n ? " on" : "") + '" data-star="' + n + '">★</button>'; }).join("") +
+      "</div>" + (cooked[r.id] ? '<p class="res-sum">طبختها ' + num(cooked[r.id].n) + " مرة · آخر مرة " + cooked[r.id].last + "</p>" : "") + "</div>";
 
     $("#recipeBody").innerHTML = html;
     $("#favBtn").onclick = function () {
@@ -374,8 +425,48 @@
       if (navigator.share) navigator.share({ title: r.name, text: text }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast("اتنسخت الوصفة"); });
     };
-    $$("[data-serv]", $("#recipeBody")).forEach(function (b) {
-      b.onclick = function () { servState[id] = +b.dataset.serv; openRecipe(id, false); };
+    $$("[data-servstep]", $("#recipeBody")).forEach(function (b) {
+      b.onclick = function () {
+        var v = (servState[id] || base) + (+b.dataset.servstep);
+        servState[id] = Math.max(1, Math.min(60, v));
+        openRecipe(id, false);
+      };
+    });
+    var si = $("#servInput");
+    if (si) si.onchange = function () {
+      var v = parseInt(si.value, 10) || base;
+      servState[id] = Math.max(1, Math.min(60, v));
+      openRecipe(id, false);
+    };
+    $$("[data-addshop]").forEach(function (b) {
+      b.onclick = function () {
+        if (addShop(b.dataset.addshop)) { toast("اتضاف لقائمة المشتريات"); b.classList.add("added"); }
+        else toast("موجود في القائمة بالفعل");
+      };
+    });
+    var aas = $("#addAllShop");
+    if (aas) aas.onclick = function () {
+      var n = 0;
+      miss.forEach(function (i) { if (addShop(i)) n++; });
+      toast(n ? "ضفنا " + n + " حاجة للقائمة" : "كله موجود في القائمة");
+    };
+    var cb2 = $("#cookedBtn");
+    if (cb2) cb2.onclick = function () {
+      var c = cooked[r.id] || { n: 0, last: "" };
+      c.n++;
+      c.last = new Date().toLocaleDateString("ar-EG", { day: "numeric", month: "long" });
+      cooked[r.id] = c;
+      save(LS_COOKED, cooked);
+      toast("بالهنا والشفا 🍽️");
+      openRecipe(id, false);
+    };
+    $$("[data-star]", $("#recipeBody")).forEach(function (b) {
+      b.onclick = function () {
+        ratings[r.id] = +b.dataset.star;
+        save(LS_RATING, ratings);
+        toast("شكرًا على التقييم");
+        openRecipe(id, false);
+      };
     });
     $$("[data-method]", $("#recipeBody")).forEach(function (b) {
       b.onclick = function () { methodSel[id] = +b.dataset.method; servState[id] = 0; openRecipe(id, false); };
@@ -387,6 +478,11 @@
     show("recipe");
   }
 
+  function scaledTime(t, factor) {
+    if (!t) return t;
+    if (factor <= 1.05) return t;
+    return Math.round(t * Math.pow(factor, 0.55) / 5) * 5 || t;
+  }
   function servOptsFor(base) {
     var opts = [2, 4, 6, 8];
     if (opts.indexOf(base) < 0) opts.push(base);
@@ -591,6 +687,145 @@
     return out.slice(0, 6);
   }
 
+
+  /* ---------- سعرات تقديرية ---------- */
+  var KCAL100 = {
+    rice: 350, pasta: 350, bread: 260, fino: 270, flour: 360, semolina: 360, bulgur: 340, couscous: 370,
+    noodles: 350, lisan: 350, vermicelli: 350, oats: 380, starch: 380, biscuit: 400, reqaq: 300, qatayef: 280, kunafa: 350,
+    chicken: 190, meat: 250, veal: 200, lamb: 290, minced: 250, liver: 170, sausage: 300, hotdog: 290,
+    pigeon: 220, basturma: 350, fish: 120, fishfillet: 120, seabream: 130, mullet: 140, shrimp: 100, squid: 90,
+    sardines: 200, tuna: 190, herring: 210, eggs: 150,
+    milk: 60, yogurt: 60, labneh: 130, cream: 300, cheese: 260, roumi: 380, mozzarella: 300, cheddar: 400,
+    parmesan: 420, creamcheese: 340, condensed: 320, butter: 720, ghee: 900, oil: 880, olive_oil: 880, tahini: 600,
+    potato: 80, sweetpotato: 90, tomato: 20, tomato_paste: 80, onion: 40, garlic: 150, carrot: 40, zucchini: 17,
+    eggplant: 25, okra: 33, molokhia: 40, spinach: 23, cabbage: 25, cauliflower: 25, broccoli: 34, greenbeans: 31,
+    peas: 80, corn: 90, mushroom: 22, pepper: 30, greenpepper: 40, cucumber: 15, lettuce: 15, arugula: 25,
+    radish: 16, turnip: 28, celery: 16, parsley: 36, coriander: 23, dill: 43, scallion: 32, lemon: 29, ginger: 80,
+    pumpkin: 26, lentils: 350, yellowlentils: 350, beans: 330, lubia: 330, chickpeas: 360, fava: 340, foul: 110,
+    sugar: 400, honey: 300, chocolate: 550, cocoa: 230, coconut: 350, nuts: 600, pine_nuts: 670, sesame: 570,
+    raisins: 300, dates: 280, gelatin: 300, yeast: 300, bakingpowder: 100, vanilla: 290,
+    cumin: 375, drycoriander: 300, spices: 300, chili: 300, cinnamon: 250, cardamom: 300, bayleaf: 300,
+    nutmeg: 500, turmeric: 300, zaatar: 300, sumac: 300, mint: 250, mustard: 60, soy: 60, pomegranate: 300,
+    mayo: 700, ketchup: 100, vinegar: 20, stock: 10, salt: 0, pepper: 250, water: 0, foodcolor: 0
+  };
+  function gramsOf(it) {
+    if (it.t) return 30;
+    var u = it.u || "", n = it.n || 0;
+    if (/جم|جرام/.test(u)) return n;
+    if (/كوب/.test(u)) return n * 200;
+    if (/لتر/.test(u)) return n * 1000;
+    if (/ملعقة كبيرة/.test(u)) return n * 15;
+    if (/ملعقة صغيرة/.test(u)) return n * 5;
+    if (/فص/.test(u)) return n * 4;
+    if (/حزمة/.test(u)) return n * 60;
+    if (/رغيف|سمكة|شريحة|حمامة|علبة|رأس|عود/.test(u)) return n * 120;
+    return n * 100;
+  }
+  function kcalEstimate(r) {
+    if (r.kcal) return r.kcal;
+    var total = 0;
+    (r.ing || []).forEach(function (it) {
+      var k = KCAL100[it.id];
+      if (k == null) return;
+      total += (gramsOf(it) * k) / 100;
+    });
+    var serves = (r.methods && r.methods[0] && r.methods[0].serves) || r.serves || 4;
+    return Math.round(total / serves);
+  }
+  function lightLabel(r) {
+    var k = kcalEstimate(r);
+    if (k <= 300) return "خفيف جدًا";
+    if (k <= 450) return "خفيف";
+    if (k <= 650) return "متوسط";
+    return "تقيل";
+  }
+
+  /* ---------- أكل النهاردة ---------- */
+  function dailyPick() {
+    var pool = RECIPES.filter(passFilters);
+    if (!pool.length) pool = RECIPES;
+    var d = new Date();
+    var seed = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
+    return pool[seed % pool.length];
+  }
+
+  /* ---------- المشتريات ---------- */
+  function renderShop() {
+    var el = $("#shopList");
+    if (!el) return;
+    if (!shop.length) {
+      el.innerHTML = '<div class="empty"><span class="big">🛒</span>قائمة المشتريات فاضية. افتح أي أكلة ودوس على المكوّن الناقص، وهيتضاف هنا.</div>';
+    } else {
+      el.innerHTML = shop.map(function (x, i) {
+        var nm = ingById[x.id] ? ingById[x.id].name : x.id;
+        return '<div class="shop-row"><label><input type="checkbox" data-shop="' + i + '"> <span>' + nm + '</span></label>' +
+          '<button class="x-btn" data-shopdel="' + i + '">✕</button></div>';
+      }).join("");
+    }
+    var c = $("#shopCount");
+    if (c) c.innerHTML = shop.length ? num(shop.length) + " حاجة" : "";
+    $$("[data-shopdel]").forEach(function (b) {
+      b.onclick = function () { shop.splice(+b.dataset.shopdel, 1); save(LS_SHOP, shop); renderShop(); };
+    });
+    $$("[data-shop]").forEach(function (cb) {
+      cb.onchange = function () { cb.closest(".shop-row").classList.toggle("done", cb.checked); };
+    });
+  }
+
+  /* ---------- أكلاتي ---------- */
+  function renderMine() {
+    var el = $("#mineList");
+    if (!el) return;
+    var ids = Object.keys(ratings).concat(Object.keys(cooked)).filter(function (v, i, a) { return a.indexOf(v) === i; })
+      .concat(Object.keys(favs).filter(function (k) { return favs[k]; }))
+      .filter(function (v, i, a) { return a.indexOf(v) === i; });
+    var list = ids.map(function (id) { return recById[id]; }).filter(Boolean);
+    if (!list.length) {
+      el.innerHTML = '<div class="empty"><span class="big">⭐</span>لسه مطبختش حاجة. افتح أي أكلة، دوس «طبختها» أو قيّمها بالنجوم، وهتظهر هنا.</div>';
+      var c0 = $("#mineCount"); if (c0) c0.textContent = "";
+      return;
+    }
+    var c = $("#mineCount"); if (c) c.innerHTML = num(list.length) + " أكلة";
+    el.innerHTML = list.map(function (r) {
+      var st = ratings[r.id] || 0;
+      var cd = cooked[r.id];
+      var stars = "★★★★★".slice(0, st) + "☆☆☆☆☆".slice(0, 5 - st);
+      var meta = (cd ? "طبختها " + num(cd.n) + " مرة" + (cd.last ? " · آخر مرة " + cd.last : "") : "") +
+        " · " + num(kcalEstimate(r)) + " كالوري تقديري";
+      return '<button class="rc" data-rec="' + r.id + '"><span class="rc-tile">' + r.emoji + "</span>" +
+        '<span class="rc-body"><span class="rc-name">' + r.name + "</span>" +
+        '<span class="rc-meta"><span class="stars">' + stars + "</span> · " + meta + "</span></span></button>";
+    }).join("");
+  }
+
+  /* ---------- فلاتر ---------- */
+  function renderFilters(el) {
+    if (!el) return;
+    var t = [["any", "أي وقت"], ["30", "نص ساعة"], ["60", "ساعة"], ["easy", ""], ["long", ""]];
+    el.innerHTML =
+      '<button class="tab' + (filters.time === "any" ? " on" : "") + '" data-f="time:any">أي وقت</button>' +
+      '<button class="tab' + (filters.time === "30" ? " on" : "") + '" data-f="time:30">نص ساعة</button>' +
+      '<button class="tab' + (filters.time === "60" ? " on" : "") + '" data-f="time:60">ساعة</button>' +
+      '<button class="tab' + (filters.effort === "easy" ? " on" : "") + '" data-f="effort:easy">سهل</button>' +
+      '<button class="tab' + (filters.effort === "long" ? " on" : "") + '" data-f="effort:long">طويل</button>' +
+      '<button class="tab' + (filters.light ? " on" : "") + '" data-f="light">خفيف</button>' +
+      '<button class="tab' + (filters.noOven ? " on" : "") + '" data-f="noOven">من غير فرن</button>';
+    el.onclick = function (e) {
+      var b = e.target.closest("[data-f]");
+      if (!b) return;
+      var f = b.dataset.f;
+      if (f === "light") filters.light = !filters.light;
+      else if (f === "noOven") filters.noOven = !filters.noOven;
+      else {
+        var p = f.split(":");
+        filters[p[0]] = filters[p[0]] === p[1] ? "any" : p[1];
+      }
+      save(LS_FILTER, filters);
+      renderFilters(el);
+      renderResults(); renderBrowse();
+    };
+  }
+
   /* ---------- events ---------- */
   $("#ingSearch").addEventListener("input", renderPicker);
 
@@ -630,7 +865,8 @@
       var v = b.dataset.nav;
       if (v === "picker") renderPicker();
       if (v === "browse") renderBrowse();
-      if (v === "fav") renderFav();
+      if (v === "mine") { renderMine(); }
+      if (v === "shop") renderShop();
       if (location.hash) history.pushState({}, "", location.pathname);
       show(v);
     };
@@ -678,6 +914,31 @@
   renderFav();
   var m = (location.hash || "").match(/^#\/r\/(.+)$/);
   if (m && recById[m[1]]) openRecipe(m[1], false);
+
+  /* daily card */
+  (function () {
+    var d = dailyPick();
+    var el = $("#dailyCard");
+    if (el && d) {
+      el.innerHTML = '<div class="daily" id="dailyBtn"><span class="rc-tile">' + d.emoji + "</span>" +
+        '<span><span class="t">أكل النهاردة</span><br><span class="n">' + d.name + "</span></span></div>";
+      $("#dailyBtn").onclick = function () { openRecipe(d.id); };
+    }
+  })();
+
+  /* shop buttons */
+  var ss = $("#shopShare");
+  if (ss) ss.onclick = function () {
+    if (!shop.length) { toast("القائمة فاضية"); return; }
+    var txt = shopText();
+    if (navigator.share) navigator.share({ text: txt }).catch(function () {});
+    else window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+  };
+  var sc = $("#shopClear");
+  if (sc) sc.onclick = function () {
+    if (!shop.length) return;
+    if (confirm("تفضّي قائمة المشتريات؟")) { shop = []; save(LS_SHOP, shop); renderShop(); }
+  };
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
