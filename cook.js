@@ -274,3 +274,52 @@
   window.addEventListener("mb-cook", function (e) { openCook(e.detail); });
   window.addEventListener("mb-card", function (e) { shareCardObj(e.detail.r, e.detail.serv); });
 })();
+
+/* ---------- بحث بالصوت + تثبيت التطبيق ---------- */
+(function () {
+  "use strict";
+  var mic = document.getElementById("micBtn");
+  var input = document.getElementById("recSearch");
+  if (mic && input) {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    mic.onclick = function () {
+      if (!SR) {
+        alert("المتصفح ده مش بيدعم البحث بالصوت. جرّب Chrome أو Safari.");
+        return;
+      }
+      var rec = new SR();
+      rec.lang = "ar-EG";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      mic.classList.add("listening");
+      rec.onresult = function (e) {
+        var txt = e.results[0][0].transcript || "";
+        input.value = txt;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      };
+      rec.onerror = function () { mic.classList.remove("listening"); };
+      rec.onend = function () { mic.classList.remove("listening"); };
+      try { rec.start(); } catch (err) { mic.classList.remove("listening"); }
+    };
+  }
+
+  /* install prompt */
+  var deferred = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferred = e;
+    var b = document.getElementById("installBtn");
+    if (b) b.hidden = false;
+  });
+  document.addEventListener("DOMContentLoaded", function () {});
+  setTimeout(function () {
+    var b = document.getElementById("installBtn");
+    if (!b) return;
+    b.onclick = function () {
+      if (deferred) { deferred.prompt(); deferred = null; b.hidden = true; }
+      else {
+        alert("لتثبيت مطبخي: من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».");
+      }
+    };
+  }, 500);
+})();
