@@ -261,3 +261,14 @@ html[data-theme="dark"] .toast{color:#0c1813}
 .mic-btn.listening{background:var(--green);color:#fff;animation:pulse 1s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
 .search-row{position:relative}
+.rp-photo{width:100%;max-height:260px;object-fit:cover;border-radius:var(--radius);display:block;margin:0 auto 12px}
+.myform{position:fixed;inset:0;background:rgba(12,24,19,.55);z-index:9500;display:none;overflow-y:auto;padding:16px}
+.myform.on{display:block}
+.myform-card{background:var(--cream);border-radius:18px;padding:16px;max-width:520px;margin:12px auto;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.myform-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.myform-head h2{margin:0;font-size:18px;color:var(--green)}
+.myform-head button{border:0;background:none;font-size:18px;color:var(--muted);cursor:pointer}
+.fl{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.fl input,.fl select,.fl textarea{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);margin-top:4px}
+.fr{display:flex;gap:10px}
+.fr .fl{flex:1}
