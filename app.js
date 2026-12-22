@@ -48,6 +48,8 @@
   ING.forEach(function (i) { ingById[i.id] = i; });
   var recById = {};
   window.MB_addRecipe = function (r) { if (!r || !r.id) return; if (!recById[r.id]) RECIPES.push(r); recById[r.id] = r; };
+  window.MB_addToShop = function (id) { return addShop(id); };
+  window.MB_shopCount = function () { return shop.length; };
   window.MB_refresh = function () { try { renderMine(); renderBrowse(); } catch (e) {} };
   RECIPES.forEach(function (r) {
     if (!r.methods || !r.methods.length) {
@@ -124,6 +126,19 @@
     var q = fmtQty(n);
     return (q ? q + " " : "") + (it.u || "");
   }
+  var PRICEY = { meat: 1, veal: 1, lamb: 1, minced: 1, pigeon: 1, seabream: 1, mullet: 1, shrimp: 1, basturma: 1, pine_nuts: 1, nuts: 1, parmesan: 1, cream: 1 };
+  var CHEAP = { rice: 1, pasta: 1, bread: 1, lentils: 1, beans: 1, chickpeas: 1, potato: 1, onion: 1, tomato: 1, eggs: 1, foul: 1, molokhia: 1, zucchini: 1, cabbage: 1, carrot: 1 };
+  function costTier(r) {
+    var p = 0, c = 0;
+    (r.ing || []).forEach(function (it) {
+      if (PRICEY[it.id]) p++;
+      if (CHEAP[it.id]) c++;
+    });
+    if (p >= 1 && (r.ing || []).length > 6) return { label: "غالية شوية", cls: "cost-hi" };
+    if (p >= 1) return { label: "متوسطة", cls: "cost-mid" };
+    if (c >= 2) return { label: "رخيصة", cls: "cost-low" };
+    return { label: "متوسطة", cls: "cost-mid" };
+  }
   function isLight(r) { return (r.kcal || kcalEstimate(r)) <= 450; }
   function needsOven(r) {
     var txt = (r.methods || []).map(function (m) { return (m.steps || []).join(" "); }).join(" ");
@@ -137,6 +152,7 @@
     if (filters.effort === "long" && t < 45) return false;
     if (filters.light && !isLight(r)) return false;
     if (filters.noOven && needsOven(r)) return false;
+    if (filters.three && (r.ing || []).filter(function (it) { return !STAPLES[it.id]; }).length > 3) return false;
     if (banned.length && r.ing.some(function (i) { return banned.indexOf(i.id) >= 0; })) return false;
     return true;
   }
@@ -356,6 +372,7 @@
       '<div class="rp-meta"><span class="meta-pill">' + num(m.time) + " دقيقة</span>" +
       '<span class="meta-pill">' + num(serv) + " أفراد</span>" +
       (r.cuisine ? '<span class="meta-pill">' + r.cuisine + "</span>" : "") +
+      '<span class="meta-pill ' + costTier(r).cls + '">تكلفة ' + costTier(r).label + "</span>" +
       r.cats.map(function (c) { return '<span class="meta-pill">' + c + "</span>"; }).join("") +
       "</div></div>";
 
@@ -819,12 +836,14 @@
       '<button class="tab' + (filters.effort === "easy" ? " on" : "") + '" data-f="effort:easy">سهل</button>' +
       '<button class="tab' + (filters.effort === "long" ? " on" : "") + '" data-f="effort:long">طويل</button>' +
       '<button class="tab' + (filters.light ? " on" : "") + '" data-f="light">خفيف</button>' +
-      '<button class="tab' + (filters.noOven ? " on" : "") + '" data-f="noOven">من غير فرن</button>';
+      '<button class="tab' + (filters.noOven ? " on" : "") + '" data-f="noOven">من غير فرن</button>' +
+      '<button class="tab' + (filters.three ? " on" : "") + '" data-f="three">٣ مكونات بس</button>';
     el.onclick = function (e) {
       var b = e.target.closest("[data-f]");
       if (!b) return;
       var f = b.dataset.f;
       if (f === "light") filters.light = !filters.light;
+      else if (f === "three") filters.three = !filters.three;
       else if (f === "noOven") filters.noOven = !filters.noOven;
       else {
         var p = f.split(":");
