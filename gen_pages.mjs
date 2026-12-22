@@ -7,9 +7,12 @@ const BASE = "https://matbakhy-app.pages.dev";
 const here = path.dirname(new URL(import.meta.url).pathname);
 process.chdir(here);
 
-const src = fs.readFileSync("data.js", "utf8");
-const win = {};
-new Function("window", src)(win);
+const DATA_FILES = ["data.js", "data-extra.js", "data-recipes-2.js", "data-recipes-3.js", "data-recipes-4.js", "data-recipes-5.js"];
+const win = { INGREDIENTS: [], RECIPES: [] };
+for (const f of DATA_FILES) {
+  if (!fs.existsSync(f)) continue;
+  new Function("window", fs.readFileSync(f, "utf8"))(win);
+}
 const ING = win.INGREDIENTS || [];
 const RECIPES = win.RECIPES || [];
 const ing = Object.fromEntries(ING.map((i) => [i.id, i]));
