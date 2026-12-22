@@ -33,10 +33,36 @@
   var favs = {};
   (load(LS_FAV, []) || []).forEach(function (id) { favs[id] = 1; });
 
+  var SUBS = window.SUBS || {};
   var ingById = {};
   ING.forEach(function (i) { ingById[i.id] = i; });
   var recById = {};
-  RECIPES.forEach(function (r) { recById[r.id] = r; });
+  RECIPES.forEach(function (r) {
+    if (!r.methods || !r.methods.length) {
+      r.methods = [{ name: "الطريقة الأساسية", time: r.time, serves: r.serves, steps: r.steps || [] }];
+    }
+    if (!r.time) r.time = r.methods[0].time;
+    if (!r.serves) r.serves = r.methods[0].serves || 4;
+    recById[r.id] = r;
+  });
+
+  /* بدائل المكوّنات: هل ينفع يتشال؟ ويتبدّل بإيه؟ */
+  function subFor(id) {
+    var s = SUBS[id];
+    if (!s) return null;
+    return s;
+  }
+  function missingHint(id) {
+    var s = subFor(id);
+    if (!s) return "";
+    if (s.omit === 2) return "ينفع تشيله";
+    if (s.subs && s.subs.length) {
+      var names = s.subs.map(function (x) { return ingById[x] ? ingById[x].name : x; }).join(" أو ");
+      return (s.omit === 1 ? "ينفع تشيله أو " : "بدّله بـ ") + names;
+    }
+    if (s.omit === 1) return "ينفع تشيله";
+    return "مهم، مش ينفع يتشال";
+  }
 
   /* ---------- helpers ---------- */
   function norm(s) {
@@ -188,6 +214,7 @@
 
   /* ---------- results ---------- */
   var resCat = "الكل";
+  var composedCache = {};
   function renderResults() {
     var ids = pickedIds();
     if (!ids.length) {
@@ -204,9 +231,18 @@
     $("#resSum").innerHTML = "<b>" + num(readyN) + " أكلة جاهزة</b> دلوقتي" +
       (nearN ? " · " + num(nearN) + " ناقصها حاجة واحدة" : "") +
       " · والباقي مرتب من الأقل نواقص";
-    $("#resList").innerHTML = list.length
+    var html = list.length
       ? list.map(cardHTML).join("")
       : '<div class="empty"><span class="big">🍽️</span>مفيش أكلة في التصنيف دا بمكوناتك. جرّب تصنيف تاني.</div>';
+    var sug = composeSuggestions();
+    composedCache = {};
+    if (sug.length) {
+      sug.forEach(function (x) { composedCache[x.id] = x; });
+      html += '<p class="section-title">اقتراحات تركيب من اللي عندك</p>' +
+        '<p class="res-sum">مش أكلات جاهزة — دي تركيبات بتتعمل بمكوناتك، وكل واحدة بتقولك ناقصك إيه.</p>' +
+        sug.map(cardHTML).join("");
+    }
+    $("#resList").innerHTML = html;
   }
 
   /* ---------- browse ---------- */
@@ -237,37 +273,49 @@
 
   /* ---------- recipe ---------- */
   var servState = {};
+  var methodSel = {};
   function openRecipe(id, push) {
-    var r = recById[id];
+    var r = recById[id] || composedCache[id];
     if (!r) return;
-    var base = r.serves || 4;
+    if (!recById[id]) recById[id] = r;
+    var mi = methodSel[id] || 0;
+    if (mi >= r.methods.length) mi = 0;
+    var m = r.methods[mi];
+    var base = m.serves || r.serves || 4;
     var serv = servState[id] || base;
     var factor = serv / base;
     var a = analysis(r);
-    var missNames = a.miss.map(function (i) { return ingById[i] ? ingById[i].name : i; });
-    var servOpts = [2, 4, 6, 8];
-    if (servOpts.indexOf(base) < 0) servOpts.push(base);
-    servOpts.sort(function (x, y) { return x - y; });
+    var miss = a.miss;
 
     var html = '<div class="rp-hero">' +
       '<div class="rp-emoji">' + r.emoji + "</div>" +
       '<h1 class="rp-title">' + r.name + "</h1>" +
       (r.desc ? '<p class="rp-desc">' + r.desc + "</p>" : "") +
-      '<div class="rp-meta"><span class="meta-pill">' + num(r.time) + " دقيقة</span>" +
+      '<div class="rp-meta"><span class="meta-pill">' + num(m.time) + " دقيقة</span>" +
       '<span class="meta-pill">' + num(serv) + " أفراد</span>" +
+      (r.cuisine ? '<span class="meta-pill">' + r.cuisine + "</span>" : "") +
       r.cats.map(function (c) { return '<span class="meta-pill">' + c + "</span>"; }).join("") +
       "</div></div>";
 
-    html += '<div class="block ' + (missNames.length ? "missing" : "") + '">' +
-      "<h3>" + (missNames.length ? "ناقصك" : "مكوناتك كاملة") + "</h3>" +
-      (missNames.length
-        ? '<div class="chips">' + missNames.map(function (n) { return '<span class="chip">' + n + "</span>"; }).join("") + "</div>"
+    if (r.methods.length > 1) {
+      html += '<div class="tabs method-tabs">' + r.methods.map(function (mm, i) {
+        return '<button class="tab' + (i === mi ? " on" : "") + '" data-method="' + i + '">' + mm.name + "</button>";
+      }).join("") + "</div>";
+    }
+
+    html += '<div class="block ' + (miss.length ? "missing" : "") + '">' +
+      "<h3>" + (miss.length ? "ناقصك " + num(miss.length) : "مكوناتك كاملة") + "</h3>" +
+      (miss.length
+        ? '<div class="chips">' + miss.map(function (i) {
+            var nm = ingById[i] ? ingById[i].name : i;
+            var hint = missingHint(i);
+            return '<span class="chip miss-chip"><b>' + nm + "</b>" + (hint ? "<i>" + hint + "</i>" : "") + "</span>";
+          }).join("") + "</div>"
         : '<p class="ok-line">كل حاجة عندك ✅ يلا نعملها.</p>') + "</div>";
 
     html += '<div class="block"><h3>المقادير</h3><div class="serv-row"><span class="lbl">المقاس:</span>' +
-      servOpts.map(function (s) { return '<button class="serv' + (s === serv ? " on" : "") + '" data-serv="' + s + '">' + num(s) + "</button>"; }).join("") +
-      '<span class="lbl">أفراد</span>' +
-      '</div><div class="ing-list" style="margin-top:12px">' +
+      servOptsFor(base).map(function (sv) { return '<button class="serv' + (sv === serv ? " on" : "") + '" data-serv="' + sv + '">' + num(sv) + "</button>"; }).join("") +
+      '<span class="lbl">أفراد</span></div><div class="ing-list" style="margin-top:12px">' +
       r.ing.map(function (it) {
         var nm = ingById[it.id] ? ingById[it.id].name : it.id;
         var have = STAPLES[it.id] || picked[it.id];
@@ -276,13 +324,15 @@
           '</span><span class="q">' + qtyHTML(it, factor) + "</span></div>";
       }).join("") + "</div></div>";
 
-    html += '<div class="block"><h3>الخطوات</h3><div class="steps">' +
-      r.steps.map(function (s) { return '<div class="step"><span>' + s + "</span></div>"; }).join("") +
+    html += '<div class="block"><h3>' + (r.methods.length > 1 ? m.name : "الخطوات") + "</h3>" +
+      '<p class="res-sum">' + num(m.time) + " دقيقة · " + num(serv) + " أفراد</p>" +
+      '<div class="steps">' +
+      m.steps.map(function (s) { return '<div class="step"><span>' + s + "</span></div>"; }).join("") +
       "</div></div>";
 
     html += '<div class="rp-actions">' +
       '<button class="btn' + (favs[r.id] ? " btn-primary" : "") + '" id="favBtn">' +
-      (favs[r.id] ? ICO.heartOn + " في المفضلة" : ICO.heart + " ضيف للمفضلة") + "</button>" +
+      (favs[r.id] ? ICO.heartOn + ' في المفضلة' : ICO.heart + ' ضيف للمفضلة') + "</button>" +
       '<button class="btn" id="shareBtn">' + ICO.share + ' شارك</button></div>';
 
     $("#recipeBody").innerHTML = html;
@@ -293,21 +343,208 @@
       openRecipe(id, false);
     };
     $("#shareBtn").onclick = function () {
-      var text = r.name + " — مطبخي\n" + r.ing.map(function (it) {
-        var nm = ingById[it.id] ? ingById[it.id].name : it.id;
-        return "• " + nm + ": " + qtyText(it, factor);
-      }).join("\n") + "\n\n" + location.origin + "/" + r.id;
+      var text = r.name + (r.methods.length > 1 ? " — " + m.name : "") + " — مطبخي\n" +
+        r.ing.map(function (it) {
+          var nm = ingById[it.id] ? ingById[it.id].name : it.id;
+          return "• " + nm + ": " + qtyText(it, factor);
+        }).join("\n") + "\n\n" + location.origin + "/" + r.id;
       if (navigator.share) navigator.share({ title: r.name, text: text }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast("اتنسخت الوصفة"); });
     };
     $$("[data-serv]", $("#recipeBody")).forEach(function (b) {
       b.onclick = function () { servState[id] = +b.dataset.serv; openRecipe(id, false); };
     });
+    $$("[data-method]", $("#recipeBody")).forEach(function (b) {
+      b.onclick = function () { methodSel[id] = +b.dataset.method; servState[id] = 0; openRecipe(id, false); };
+    });
 
     if (push !== false && location.hash !== "#/r/" + id) {
       history.pushState({ r: id }, "", "#/r/" + id);
     }
     show("recipe");
+  }
+
+  function servOptsFor(base) {
+    var opts = [2, 4, 6, 8];
+    if (opts.indexOf(base) < 0) opts.push(base);
+    return opts.sort(function (x, y) { return x - y; });
+  }
+
+
+  /* ---------- محرّك التركيب: اقتراحات من أي مكونات ---------- */
+  var KIND = { protein: {}, sea: {}, veg: {}, starch: {}, dairy: {}, aroma: {}, sweet: {} };
+  ING.forEach(function (i) {
+    var k = i.kind;
+    if (!k) {
+      k = i.cat === "خضار" ? "veg" : i.cat === "بروتين" ? "protein" : i.cat === "نشويات" ? "starch"
+        : i.cat === "ألبان" ? "dairy" : i.cat === "حلويات" ? "sweet" : "aroma";
+    }
+    if (KIND[k]) KIND[k][i.id] = 1;
+  });
+
+  var RAW_VEG = { tomato: 1, cucumber: 1, onion: 1, pepper: 1, carrot: 1, parsley: 1, coriander: 1, dill: 1, lemon: 1 };
+  var STUFF_VEG = { zucchini: 1, eggplant: 1, pepper: 1, cabbage: 1, vineleaves: 1, tomato: 1 };
+  var EXTRA = { onion: 1, garlic: 1, tomato: 1, oil: 1, salt: 1, pepper: 1, spices: 1 };
+
+  function mainProtein(list) {
+    var noEgg = list.filter(function (id) { return id !== "eggs"; });
+    return noEgg.length ? noEgg : list;
+  }
+  function pickedByKind() {
+    var out = { protein: [], sea: [], veg: [], starch: [], dairy: [], aroma: [], sweet: [] };
+    pickedIds().forEach(function (id) {
+      for (var k in KIND) if (KIND[k][id]) out[k].push(id);
+    });
+    return out;
+  }
+  function nm(id) { return ingById[id] ? ingById[id].name : id; }
+  function list(ids) { return ids.map(nm).join(" و"); }
+
+  var TEMPLATES = [
+    { id: "tagen", needs: ["protein", "veg"], emoji: "🥘", time: 50,
+      title: function (p) { return "طاجن " + nm(p.veg[0]) + " بال" + nm(p.protein[0]); },
+      steps: function (p) {
+        var v = nm(p.veg[0]), pr = nm(p.protein[0]);
+        return [
+          "قطّع " + pr + " قطع متوسطة، وحمّره في شوية زيت مع بصل وثوم لحد ما لونه يتغير.",
+          "ضيف " + v + " مقطّع وصلصة طماطم وبهارات وملح، وقلّب دقيقتين.",
+          "اسكب نص كوب مية، وغطّي الطاجن، ودخّله فرن على ٢٠٠ لمدة ٣٥ دقيقة.",
+          "شيل الغطا وسيبه ١٠ دقايق كمان لحد ما الوش يحمّر.",
+          "قدّمه سخن مع عيش أو رز."
+        ];
+      } },
+    { id: "yakhni", needs: ["protein", "veg"], emoji: "🍲", time: 55,
+      title: function (p) { return "يخني " + nm(p.protein[0]) + " بال" + nm(p.veg[0]); },
+      steps: function (p) {
+        return [
+          "حمّر بصل مفروم في زيت لحد ما يصفّر، ضيف " + nm(p.protein[0]) + " وقلّب.",
+          "ضيف " + nm(p.veg[0]) + " وصلصة طماطم وبهارات وملح و٣ كوب مية.",
+          "سيبه يغلي على نار هادية ٤٠ دقيقة لحد ما البروتين يستوي.",
+          "ذوّق الملح، ولو الصلصة خفيفة سيبها ١٠ دقايق كمان على نار عالية.",
+          "قدّمه مع رز أبيض."
+        ];
+      } },
+    { id: "siniya", needs: ["starch", "protein"], emoji: "🍽️", time: 60,
+      title: function (p) { return "صينية " + nm(p.starch[0]) + " بال" + nm(p.protein[0]); },
+      steps: function (p) {
+        return [
+          "جهّز " + nm(p.starch[0]) + " (اسلقه أو قطّعه حلقات حسب نوعه).",
+          "تبّل " + nm(p.protein[0]) + " بملح وفلفل وبهارات وشوية زيت.",
+          "رصّ في صينية: بصل، وبعدها " + nm(p.starch[0]) + "، وبعدها البروتين، وبعدها طماطم.",
+          "اخلط صلصة طماطم مع ٢ كوب مية واسكبها في الصينية.",
+          "غطّي بفويل ودخّلها فرن ٢٠٠ لمدة ٤٠ دقيقة، وبعدها شيل الفويل و١٠ دقايق لحد ما تتحمر."
+        ];
+      } },
+    { id: "fry", needs: ["veg"], emoji: "🍳", time: 25,
+      title: function (p) { return nm(p.veg[0]) + " محمرة في الطاسة"; },
+      steps: function (p) {
+        return [
+          "قطّع " + nm(p.veg[0]) + " قطع أو شرائح متساوية، ورشّ عليها ملح وسيبها ١٠ دقايق.",
+          "جفّفها كويس من المية (دي سر القرمشة).",
+          "سخّن زيت على نار متوسطة وحمّرها ٤–٥ دقايق لكل ناحية.",
+          "طلّعها على ورق مطبخ، ورشّ ملح وكمون، وقدّمها مع عيش وطحينة."
+        ];
+      } },
+    { id: "salad", needs: ["veg"], emoji: "🥗", time: 10,
+      title: function (p) { return "سلطة " + nm(p.veg[0]) + (p.veg[1] ? " و" + nm(p.veg[1]) : ""); },
+      steps: function (p) {
+        return [
+          "قطّع " + list(p.veg.slice(0, 3)) + " مكعبات صغيرة.",
+          "ضيف بقدونس أو كزبرة مفرومة لو عندك.",
+          "تبّل بعصير ليمون وزيت وملح ورشة كمون، وقلّب.",
+          "قدّمها فورًا عشان متسيلش."
+        ];
+      } },
+    { id: "soup", needs: ["veg"], emoji: "🍜", time: 35,
+      title: function (p) { return "شوربة " + nm(p.veg[0]); },
+      steps: function (p) {
+        return [
+          "حمّر بصلة مفرومة وثوم في زيت، ضيف " + nm(p.veg[0]) + " المقطّع.",
+          "ضيف ٤ كوب مية أو مرقة وملح وكمون، وسيبه يغلي ٢٠–٢٥ دقيقة.",
+          "اضربه في الخلاط لو عايزها ناعمة، أو سيبها قطع.",
+          "ضيف عصير ليمون، وقدّمها مع عيش محمص."
+        ];
+      } },
+    { id: "eggah", needs: ["veg"], emoji: "🍳", time: 20, needEggs: 1,
+      title: function (p) { return "عجة بال" + nm(p.veg[0]); },
+      steps: function (p) {
+        return [
+          "اضرب ٤ بيضات مع ملح وفلفل ورشة بهارات.",
+          "ضيف " + list(p.veg.slice(0, 2)) + " مقطّعين صغير وبقدونس.",
+          "سخّن زيت في طاسة واسكب الخليط وافرده.",
+          "اطبخها على نار هادية ٥ دقايق، اقلبها، وسيبها دقيقتين، وقدّمها مع عيش."
+        ];
+      } },
+    { id: "mahshi", needs: ["veg"], emoji: "🥬", time: 70, needRice: 1,
+      title: function (p) { return "محشي " + nm(p.veg[0]); },
+      steps: function (p) {
+        return [
+          "جهّز " + nm(p.veg[0]) + " للحشي (افتحه أو اسلقه لو ورق).",
+          "اخلط رز مغسول مع بصل مفروم وصلصة طماطم وبهارات وملح وشوية زيت.",
+          "احشي " + nm(p.veg[0]) + " ورصّه في حلة.",
+          "اسكب مية وليمون لحد ما يغطيه، وحط طبق فوقه.",
+          "اطبخه على نار هادية ٤٠–٤٥ دقيقة، واقلبه في طبق التقديم."
+        ];
+      } },
+    { id: "khalta", needs: ["starch"], emoji: "🍚", time: 45,
+      title: function (p) { return nm(p.starch[0]) + " بالخلطة"; },
+      steps: function (p) {
+        return [
+          "حمّر بصلة مفرومة في سمنة أو زيت، وضيف أي بروتين عندك لو موجود.",
+          "ضيف " + nm(p.starch[0]) + " وقلّب دقيقتين، وضيف بهارات وملح.",
+          "اسكب مية أو مرقة مغلية (ضعف الكمية)، وسيبه على نار هادية ٢٠ دقيقة.",
+          "رش مكسرات محمصة على الوش لو عندك، وقدّمه مع سلطة أو زبادي."
+        ];
+      } },
+    { id: "bashamel", needs: ["starch", "dairy"], emoji: "🍝", time: 55,
+      title: function (p) { return nm(p.starch[0]) + " بالبشاميل بال" + nm(p.dairy[0]); },
+      steps: function (p) {
+        return [
+          "اسلق " + nm(p.starch[0]) + " في مية وملح، وصفّيه.",
+          "اعمل بشاميل: سيح زبدة أو زيت، ضيف دقيق وقلّب، وضيف " + nm(p.dairy[0]) + " بالتدريج لحد ما يغلظ.",
+          "اخلط نص البشاميل مع " + nm(p.starch[0]) + "، وحط نصها في صينية.",
+          "ضيف أي حشو عندك (لحمة أو خضار متسبّكة)، وبعدها باقي المكرونة والبشاميل.",
+          "دخّلها فرن ٢٠٠ لمدة ٢٥ دقيقة، وسيبها ١٠ دقايق قبل التقطيع."
+        ];
+      } }
+  ];
+
+  function composeSuggestions() {
+    var p = pickedByKind();
+    var has = function (id) { return !!picked[id] || !!STAPLES[id]; };
+    var out = [];
+    TEMPLATES.forEach(function (t) {
+      if (t.id === "tagen" || t.id === "yakhni" || t.id === "siniya") p.protein = mainProtein(p.protein);
+      var ok = t.needs.every(function (k) { return p[k] && p[k].length; });
+      if (!ok) return;
+      if (t.id === "salad" && p.veg.filter(function (v) { return RAW_VEG[v]; }).length < 2) return;
+      if (t.id === "mahshi" && !(p.veg.some(function (v) { return STUFF_VEG[v]; }) && has("rice"))) return;
+      if (t.id === "eggah" && !has("eggs")) return;
+      if (t.id === "soup" && p.veg.length < 1) return;
+      var extras = Object.keys(EXTRA).filter(function (id) { return !has(id); });
+      var needIng = [];
+      if (t.id === "eggah" && !has("eggs")) needIng.push({ id: "eggs", n: 4, u: "حبة" });
+      if (t.id === "mahshi" && !has("rice")) needIng.push({ id: "rice", n: 2, u: "كوب" });
+      var ingList = [];
+      var used = [];
+      t.needs.forEach(function (k) {
+        var ids = k === "veg" ? p.veg.slice(0, 2) : p[k].slice(0, 1);
+        ids.forEach(function (id) {
+          if (used.indexOf(id) < 0) { used.push(id); ingList.push({ id: id, n: 1, u: "حسب الرغبة" }); }
+        });
+      });
+      if (t.id === "eggah") ingList.push({ id: "eggs", n: 4, u: "حبة" });
+      if (t.id === "mahshi") ingList.push({ id: "rice", n: 2, u: "كوب" });
+      extras.forEach(function (id) { ingList.push({ id: id, t: "حسب الذوق" }); });
+      var recipe = {
+        id: "c-" + t.id + "-" + used.join("-"), name: t.title(p), emoji: t.emoji,
+        cats: [], cuisine: "تركيبة من عندك", desc: "مقترح من مكوناتك: " + list(used),
+        ing: ingList, time: t.time, serves: 4,
+        methods: [{ name: "طريقة التركيب", time: t.time, serves: 4, steps: t.steps(p) }]
+      };
+      out.push(recipe);
+    });
+    return out.slice(0, 6);
   }
 
   /* ---------- events ---------- */
