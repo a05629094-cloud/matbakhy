@@ -404,7 +404,9 @@
       '<button class="btn' + (favs[r.id] ? " btn-primary" : "") + '" id="favBtn">' +
       (favs[r.id] ? ICO.heartOn + ' في المفضلة' : ICO.heart + ' ضيف للمفضلة') + "</button>" +
       '<button class="btn" id="shareBtn">' + ICO.share + ' شارك</button>' +
-      '<button class="btn" id="cookedBtn">🍳 ' + (cooked[r.id] ? "طبختها تاني" : "طبختها") + "</button></div>" +
+      '<button class="btn" id="cookedBtn">🍳 ' + (cooked[r.id] ? "طبختها تاني" : "طبختها") + "</button>" +
+      '<button class="btn btn-primary" id="cookBtn">▶ ابدأ الطبخ خطوة بخطوة</button>' +
+      '<button class="btn" id="cardBtn">📸 كارت الأكلة</button></div>' +
       '<div class="block"><h3>تقييمك</h3><div class="stars-row" id="starRow">' +
       [1,2,3,4,5].map(function (n) { return '<button class="star' + ((ratings[r.id]||0) >= n ? " on" : "") + '" data-star="' + n + '">★</button>'; }).join("") +
       "</div>" + (cooked[r.id] ? '<p class="res-sum">طبختها ' + num(cooked[r.id].n) + " مرة · آخر مرة " + cooked[r.id].last + "</p>" : "") + "</div>";
@@ -450,6 +452,12 @@
       miss.forEach(function (i) { if (addShop(i)) n++; });
       toast(n ? "ضفنا " + n + " حاجة للقائمة" : "كله موجود في القائمة");
     };
+    var cookB = $("#cookBtn");
+    if (cookB) cookB.onclick = function () {
+      window.dispatchEvent(new CustomEvent("mb-cook", { detail: { id: r.id, name: r.name, steps: m.steps.slice(), serv: serv } }));
+    };
+    var cardB = $("#cardBtn");
+    if (cardB) cardB.onclick = function () { window.dispatchEvent(new CustomEvent("mb-card", { detail: { id: r.id, serv: serv, r: r } })); };
     var cb2 = $("#cookedBtn");
     if (cb2) cb2.onclick = function () {
       var c = cooked[r.id] || { n: 0, last: "" };
