@@ -47,6 +47,8 @@
   var ingById = {};
   ING.forEach(function (i) { ingById[i.id] = i; });
   var recById = {};
+  window.MB_addRecipe = function (r) { if (!r || !r.id) return; if (!recById[r.id]) RECIPES.push(r); recById[r.id] = r; };
+  window.MB_refresh = function () { try { renderMine(); renderBrowse(); } catch (e) {} };
   RECIPES.forEach(function (r) {
     if (!r.methods || !r.methods.length) {
       r.methods = [{ name: "الطريقة الأساسية", time: r.time, serves: r.serves, steps: r.steps || [] }];
@@ -348,7 +350,7 @@
     var miss = a.miss;
 
     var html = '<div class="rp-hero">' +
-      '<div class="rp-emoji">' + r.emoji + "</div>" +
+      (r.img ? '<img class="rp-photo" src="' + r.img + '" alt="' + r.name + '">' : '<div class="rp-emoji">' + r.emoji + "</div>") +
       '<h1 class="rp-title">' + r.name + "</h1>" +
       (r.desc ? '<p class="rp-desc">' + r.desc + "</p>" : "") +
       '<div class="rp-meta"><span class="meta-pill">' + num(m.time) + " دقيقة</span>" +
