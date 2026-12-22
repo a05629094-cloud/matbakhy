@@ -1,5 +1,7 @@
-const CACHE = "matbakhy-v1";
-const ASSETS = ["./", "index.html", "style.css", "app.js", "data.js", "manifest.webmanifest",
+const CACHE = "matbakhy-v9";
+const ASSETS = ["./", "index.html", "style.css", "app.js", "data.js", "data-extra.js",
+  "data-recipes-2.js", "data-recipes-3.js", "data-recipes-4.js", "data-recipes-5.js", "data-recipes-6.js",
+  "safety.js", "manifest.webmanifest",
   "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "favicon-32.png"];
 self.addEventListener("install", (e) => {
   self.skipWaiting();
