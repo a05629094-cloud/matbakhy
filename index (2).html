@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مطبخي — أكل البيت بمكونات عندك</title>
+<meta name="description" content="مطبخي: علّم على المكونات اللي عندك في البيت، والتطبيق يقولك تعمل إيه أكل مصري، ومقادير وخطوات بالعامية، وناقصك إيه.">
+<meta name="theme-color" content="#123f2c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="مطبخي">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="canonical" href="https://matbakhy-app.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="مطبخي">
+<meta property="og:title" content="مطبخي — أكل البيت بمكونات عندك">
+<meta property="og:description" content="علّم على المكونات اللي عندك في البيت، ومطبخي يقولك تعمل إيه أكل مصري، بمقادير وخطوات بالعامية، ويقولك ناقصك إيه.">
+<meta property="og:url" content="https://matbakhy-app.pages.dev/">
+<meta property="og:image" content="https://matbakhy-app.pages.dev/icon-512.png">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="مطبخي — أكل البيت بمكونات عندك">
+<meta name="twitter:image" content="https://matbakhy-app.pages.dev/icon-512.png">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://matbakhy-app.pages.dev/#app",
+      "name": "مطبخي",
+      "url": "https://matbakhy-app.pages.dev/",
+      "description": "تطبيق مجاني بيقولك تعمل إيه أكل مصري بالمكونات اللي عندك في البيت، بمقادير وخطوات بالعامية المصرية، ويقولك ناقصك إيه.",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web, Android, iOS",
+      "inLanguage": "ar",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EGP" },
+      "author": { "@type": "Person", "name": "علي أحمد" },
+      "image": "https://matbakhy-app.pages.dev/icon-512.png"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://matbakhy-app.pages.dev/#site",
+      "url": "https://matbakhy-app.pages.dev/",
+      "name": "مطبخي",
+      "inLanguage": "ar",
+      "publisher": { "@type": "Person", "name": "علي أحمد" }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="app-head">
+  <div class="brand">
+    <span class="brand-name">مطبخي</span>
+    <span class="brand-tag">أكل البيت بمكونات عندك</span>
+  </div>
+  <button class="icon-btn" id="themeBtn" aria-label="تبديل الوضع الليلي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13.3A8.2 8.2 0 1 1 10.7 3.5a6.7 6.7 0 0 0 9.8 9.8z"/></svg></button>
+</header>
+
+<main>
+  <!-- picker -->
+  <section class="view on" id="view-picker">
+    <div class="hero">
+      <h1>علّم على اللي عندك</h1>
+      <p>اختار المكونات اللي في البيت، وإحنا نقولك تعمل إيه.</p>
+    </div>
+    <div class="search-row">
+      <input id="ingSearch" type="search" placeholder="دوّر على مكوّن… مثلاً طماطم" autocomplete="off">
+      <span class="s-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="m16 16 4.2 4.2"/></svg></span>
+    </div>
+    <div id="ingGroups"></div>
+  </section>
+
+  <!-- results -->
+  <section class="view" id="view-results">
+    <div class="section-head">
+      <h2>تعمل إيه النهاردة؟</h2>
+      <span class="count-pill" id="resCount"></span>
+    </div>
+    <p class="res-sum" id="resSum"></p>
+    <div class="tabs" id="resTabs"></div>
+    <div class="list" id="resList"></div>
+  </section>
+
+  <!-- browse -->
+  <section class="view" id="view-browse">
+    <div class="hero"><h1>كل الأكلات</h1><p>دور بالاسم أو بالمكوّن، أو اختار تصنيف.</p></div>
+    <div class="search-row">
+      <input id="recSearch" type="search" placeholder="دوّر على أكلة… كشري، بشاميل" autocomplete="off">
+      <span class="s-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="m16 16 4.2 4.2"/></svg></span>
+    </div>
+    <div class="tabs" id="browseTabs"></div>
+    <div class="list" id="browseList"></div>
+  </section>
+
+  <!-- favorites -->
+  <section class="view" id="view-fav">
+    <div class="section-head"><h2>المفضلة</h2><span class="count-pill" id="favCount"></span></div>
+    <div class="list" id="favList"></div>
+  </section>
+
+  <!-- recipe -->
+  <section class="view" id="view-recipe">
+    <div class="rp-top">
+      <button class="icon-btn" id="backBtn" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></button>
+      <span class="brand-tag">رجوع</span>
+    </div>
+    <div id="recipeBody"></div>
+    <p class="credit">مطبخي · إعداد: علي أحمد</p>
+  </section>
+</main>
+
+<div class="pick-bar" id="pickBar" hidden>
+  <div class="pick-bar-inner">
+    <div class="pick-info" id="pickInfo"></div>
+    <button class="btn btn-primary btn-sm" id="showResultsBtn">وريني الأكل</button>
+  </div>
+</div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <button data-nav="picker" class="on"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9h15.6l-1.5 9.1a2 2 0 0 1-2 1.7H7.7a2 2 0 0 1-2-1.7L4.2 9z"/><path d="M8.6 9 10.4 4.6M15.4 9 13.6 4.6"/><path d="M9.5 13v3M14.5 13v3"/></svg></span><span>مكوناتي</span><span class="dot"></span></button>
+    <button data-nav="browse"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5h16v4.8a4.7 4.7 0 0 1-4.7 4.7H8.7A4.7 4.7 0 0 1 4 15.3v-4.8z"/><path d="M2.2 10.5h19.6"/><path d="M8 7.2c0-1.3 1-1.6 1-2.7M12 7.2c0-1.3 1-1.6 1-2.7M16 7.2c0-1.3 1-1.6 1-2.7"/></svg></span><span>الوصفات</span><span class="dot"></span></button>
+    <button data-nav="fav"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2S4.3 15.6 4.3 10.7A4.3 4.3 0 0 1 12 7.9a4.3 4.3 0 0 1 7.7 2.8c0 4.9-7.7 9.5-7.7 9.5z"/></svg></span><span>المفضلة</span><span class="dot"></span></button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
