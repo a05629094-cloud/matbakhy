@@ -256,3 +256,8 @@ html[data-theme="dark"] .toast{color:#0c1813}
 .tmr-x{border:0;background:none;color:inherit;font-size:14px;cursor:pointer;opacity:.8}
 .mb-toast{position:fixed;left:50%;bottom:86px;transform:translate(-50%,14px);background:#123f2c;color:#fff;padding:11px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:300;max-width:88vw;text-align:center}
 .mb-toast.on{opacity:1;transform:translate(-50%,0)}
+.mic-btn{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--green);display:grid;place-items:center;cursor:pointer}
+.mic-btn svg{width:20px;height:20px}
+.mic-btn.listening{background:var(--green);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.search-row{position:relative}
