@@ -66,6 +66,7 @@
 <main>
   <!-- picker -->
   <section class="view on" id="view-picker">
+    <div id="dailyCard"></div>
     <div class="hero">
       <h1>علّم على اللي عندك</h1>
       <p>اختار المكونات اللي في البيت، وإحنا نقولك تعمل إيه.</p>
@@ -84,6 +85,7 @@
       <span class="count-pill" id="resCount"></span>
     </div>
     <p class="res-sum" id="resSum"></p>
+    <div class="tabs" id="resFilters"></div>
     <div class="tabs" id="resTabs"></div>
     <div class="list" id="resList"></div>
   </section>
@@ -95,6 +97,7 @@
       <input id="recSearch" type="search" placeholder="دوّر على أكلة… كشري، بشاميل" autocomplete="off">
       <span class="s-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="m16 16 4.2 4.2"/></svg></span>
     </div>
+    <div class="tabs" id="browseFilters"></div>
     <div class="tabs" id="browseTabs"></div>
     <div class="list" id="browseList"></div>
   </section>
@@ -103,6 +106,22 @@
   <section class="view" id="view-fav">
     <div class="section-head"><h2>المفضلة</h2><span class="count-pill" id="favCount"></span></div>
     <div class="list" id="favList"></div>
+  </section>
+
+  <!-- my dishes -->
+  <section class="view" id="view-mine">
+    <div class="section-head"><h2>أكلاتي</h2><span class="count-pill" id="mineCount"></span></div>
+    <div class="list" id="mineList"></div>
+  </section>
+
+  <!-- shopping list -->
+  <section class="view" id="view-shop">
+    <div class="section-head"><h2>قائمة المشتريات</h2><span class="count-pill" id="shopCount"></span></div>
+    <div class="list" id="shopList"></div>
+    <div class="rp-actions">
+      <button class="btn btn-primary" id="shopShare">ابعت القائمة واتساب</button>
+      <button class="btn" id="shopClear">فضّي القائمة</button>
+    </div>
   </section>
 
   <!-- recipe -->
@@ -127,7 +146,8 @@
   <div class="nav-inner">
     <button data-nav="picker" class="on"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9h15.6l-1.5 9.1a2 2 0 0 1-2 1.7H7.7a2 2 0 0 1-2-1.7L4.2 9z"/><path d="M8.6 9 10.4 4.6M15.4 9 13.6 4.6"/><path d="M9.5 13v3M14.5 13v3"/></svg></span><span>مكوناتي</span><span class="dot"></span></button>
     <button data-nav="browse"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5h16v4.8a4.7 4.7 0 0 1-4.7 4.7H8.7A4.7 4.7 0 0 1 4 15.3v-4.8z"/><path d="M2.2 10.5h19.6"/><path d="M8 7.2c0-1.3 1-1.6 1-2.7M12 7.2c0-1.3 1-1.6 1-2.7M16 7.2c0-1.3 1-1.6 1-2.7"/></svg></span><span>الوصفات</span><span class="dot"></span></button>
-    <button data-nav="fav"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2S4.3 15.6 4.3 10.7A4.3 4.3 0 0 1 12 7.9a4.3 4.3 0 0 1 7.7 2.8c0 4.9-7.7 9.5-7.7 9.5z"/></svg></span><span>المفضلة</span><span class="dot"></span></button>
+    <button data-nav="mine"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2S4.3 15.6 4.3 10.7A4.3 4.3 0 0 1 12 7.9a4.3 4.3 0 0 1 7.7 2.8c0 4.9-7.7 9.5-7.7 9.5z"/></svg></span><span>أكلاتي</span><span class="dot"></span></button>
+    <button data-nav="shop"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg></span><span>المشتريات</span><span class="dot"></span></button>
   </div>
 </nav>
 
