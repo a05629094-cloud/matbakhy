@@ -47,6 +47,10 @@
   var ingById = {};
   ING.forEach(function (i) { ingById[i.id] = i; });
   var recById = {};
+  (function applyImages() {
+    var M = window.IMAGES || {};
+    RECIPES.forEach(function (r) { if (M[r.id] && !r.img) r.img = M[r.id]; });
+  })();
   window.MB_addRecipe = function (r) { if (!r || !r.id) return; if (!recById[r.id]) RECIPES.push(r); recById[r.id] = r; };
   window.MB_addToShop = function (id) { return addShop(id); };
   window.MB_shopCount = function () { return shop.length; };
@@ -243,11 +247,17 @@
   }
 
   /* ---------- cards ---------- */
+  function thumbHTML(r) {
+    return r.img
+      ? '<span class="rc-tile has-img"><img class="rc-thumb" src="' + r.img + '" alt="' + r.name + '" loading="lazy" decoding="async"></span>'
+      : '<span class="rc-tile">' + r.emoji + "</span>";
+  }
+
   function cardHTML(r) {
     var b = badgeFor(r);
     var meta = num(r.time) + " دقيقة · " + num(r.serves) + " أفراد";
     return '<button class="rc" data-rec="' + r.id + '">' +
-      '<span class="rc-tile">' + r.emoji + "</span>" +
+      thumbHTML(r) +
       '<span class="rc-body"><span class="rc-name">' + r.name + "</span>" +
       '<span class="rc-meta">' + meta + "</span></span>" +
       '<span class="badge ' + b.cls + '">' + b.txt + "</span></button>";
