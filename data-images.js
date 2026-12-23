@@ -1,0 +1,28 @@
+/* مطبخي — صور الأكلات (صور توضيحية متولّدة بنفس أسلوب التصوير، مفيش حقوق ملكية) */
+window.IMAGES = {
+  "bamia": "img/bamia.jpg",
+  "beshamel": "img/beshamel.jpg",
+  "chicken_potato_tray": "img/chicken_potato_tray.jpg",
+  "eggah": "img/eggah.jpg",
+  "fasolia": "img/fasolia.jpg",
+  "fattah": "img/fattah.jpg",
+  "feteer": "img/feteer.jpg",
+  "foul": "img/foul.jpg",
+  "kebda": "img/kebda.jpg",
+  "kofta": "img/kofta.jpg",
+  "koshary": "img/koshary.jpg",
+  "lentil_soup": "img/lentil_soup.jpg",
+  "lubia": "img/lubia.jpg",
+  "mahshi_kosa": "img/mahshi_kosa.jpg",
+  "molokhia": "img/molokhia.jpg",
+  "panee": "img/panee.jpg",
+  "pasta_sauce": "img/pasta_sauce.jpg",
+  "potato_meat_tagen": "img/potato_meat_tagen.jpg",
+  "reqaq": "img/reqaq.jpg",
+  "rice_khalta": "img/rice_khalta.jpg",
+  "rice_vermicelli": "img/rice_vermicelli.jpg",
+  "roast_chicken": "img/roast_chicken.jpg",
+  "shakshouka": "img/shakshouka.jpg",
+  "taameya": "img/taameya.jpg",
+  "warak_enab": "img/warak_enab.jpg"
+};
