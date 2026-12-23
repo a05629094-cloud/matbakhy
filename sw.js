@@ -1,4 +1,4 @@
-const CACHE = "matbakhy-v15";
+const CACHE = "matbakhy-v16";
 const ASSETS = ["./", "index.html", "style.css", "app.js", "cook.js", "mine.js", "plan.js", "tools.js", "data.js", "data-extra.js",
   "data-recipes-2.js", "data-recipes-3.js", "data-recipes-4.js", "data-recipes-5.js", "data-recipes-6.js", "data-recipes-7.js", "data-recipes-8.js", "data-recipes-9.js",
   "data-recipes-10.js", "data-recipes-11.js", "data-recipes-12.js", "data-methods-2.js",
