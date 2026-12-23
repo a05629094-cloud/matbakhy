@@ -1148,6 +1148,51 @@
       navigator.serviceWorker.register("sw.js").catch(function () {});
     });
   }
+  /* ================= «اعمللي أكل النهاردة» — اقتراح واحد بضغطة ================= */
+  (function wireToday() {
+    var btn = document.getElementById("todayBtn");
+    var hint = document.getElementById("todayHint");
+    if (!btn) return;
+    var LS_HIST = "matbakhy.today.v1";
+    function hist() { try { return JSON.parse(localStorage.getItem(LS_HIST) || "[]"); } catch (e) { return []; } }
+    function remember(id) {
+      var h = hist().filter(function (x) { return x !== id; });
+      h.unshift(id);
+      try { localStorage.setItem(LS_HIST, JSON.stringify(h.slice(0, 15))); } catch (e) {}
+    }
+    function say(html) { if (hint) hint.innerHTML = html; }
+
+    btn.addEventListener("click", function () {
+      var ids = pickedIds();
+      if (!ids.length) {
+        say("علّم على مكوّن واحد على الأقل الأول، وبعدها اضغط تاني 👇");
+        var first = document.querySelector("#ingGroups .pgroup-btn");
+        if (first) first.focus({ preventScroll: false });
+        return;
+      }
+      var scored = RECIPES.map(function (r) { return { r: r, a: analysis(r) }; })
+        .filter(function (x) { return x.a.have.length > 0 && x.a.total >= 3; });
+      if (!scored.length) { say("مفيش وصفة فيها المكونات دي. جرّب تضيف مكوّن أساسي زي فراخ أو رز."); return; }
+
+      // أقل نواقص، وبعدها أكتر حاجة بيستخدم من اللي عندك
+      var best = Math.min.apply(null, scored.map(function (x) { return x.a.miss.length; }));
+      var tier = scored.filter(function (x) { return x.a.miss.length === best; });
+      var mostHave = Math.max.apply(null, tier.map(function (x) { return x.a.have.length; }));
+      tier = tier.filter(function (x) { return x.a.have.length === mostHave; });
+      var seen = hist();
+      var fresh = tier.filter(function (x) { return seen.indexOf(x.r.id) < 0; });
+      if (fresh.length) tier = fresh;
+      var pick = tier[Math.floor(Math.random() * tier.length)];
+      remember(pick.r.id);
+
+      var missNames = pick.a.miss.map(function (id) { return ingById[id] ? ingById[id].name : id; });
+      say(pick.a.miss.length
+        ? "اخترتلك <b>" + pick.r.name + "</b> — ناقصك " + num(pick.a.miss.length) + ": " + missNames.join("، ")
+        : "اخترتلك <b>" + pick.r.name + "</b> — كل حاجة عندك، يلا بينا ✅");
+      openRecipe(pick.r.id, true);
+    });
+  })();
+
 })();
 
 /* ===== تنقل بالأسهم (ريموت التلفزيون / كيبورد) ===== */
