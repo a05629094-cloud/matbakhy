@@ -470,6 +470,10 @@ html[data-theme="dark"] .pgroup-body .chip.on{color:#0c1813}
 @media (min-width:768px){
   :root{--maxw:780px}
   main{padding:0 24px}
+  .app-head{max-width:var(--maxw);margin:0 auto;justify-content:flex-end;gap:12px;padding-inline:0}
+  .app-head .brand{margin-inline-end:auto}
+  #ingGroups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  #ingGroups .pgroup{margin-bottom:0}
   .list,#resList,#browseList,#favList,#shopList,#mineList{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
   .rc{padding:12px}
   .rc-name{font-size:16.5px}
@@ -491,6 +495,7 @@ html[data-theme="dark"] .pgroup-body .chip.on{color:#0c1813}
 
 @media (min-width:1024px){
   :root{--maxw:1040px}
+  #ingGroups{grid-template-columns:repeat(3,minmax(0,1fr))}
   .list,#resList,#browseList,#favList,#shopList,#mineList{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
   body{font-size:17px}
   .rp-title{font-size:30px}
