@@ -516,7 +516,26 @@
       (miss.length ? '<button class="btn btn-ghost" id="addAllShop" style="width:100%;margin-top:10px">🛒 ضيف الناقص كله لقائمة المشتريات</button>' : "") +
       "</div>";
 
-    html += '<div class="block"><h3>المقادير</h3><div class="serv-row"><span class="lbl">لعدد:</span>' +
+    var ticked = tickState[r.id] || {};
+    var tickedN = r.ing.filter(function (it) { return ticked[it.id]; }).length;
+    html += '<div class="block"><h3>المقادير</h3>' +
+      '<div class="basket-wrap" id="basketWrap" data-t="' + tickedN + '" data-all="' + r.ing.length + '">' +
+        '<svg class="basket-svg" viewBox="0 0 96 72" aria-hidden="true">' +
+          '<g class="bs-fill">' +
+            '<circle class="bf bf1" cx="34" cy="40" r="6"/>' +
+            '<circle class="bf bf2" cx="48" cy="36" r="7"/>' +
+            '<circle class="bf bf3" cx="62" cy="41" r="5.5"/>' +
+            '<circle class="bf bf4" cx="42" cy="30" r="5"/>' +
+            '<circle class="bf bf5" cx="56" cy="30" r="5.5"/>' +
+          '</g>' +
+          '<path class="bs-body" d="M18 32h60l-7 30a8 8 0 0 1-8 6H33a8 8 0 0 1-8-6z"/>' +
+          '<path class="bs-rim" d="M14 28h68a4 4 0 0 1 0 8H14a4 4 0 0 1 0-8z"/>' +
+          '<path class="bs-handle" d="M48 28c0-9 8-14 16-11" />' +
+          '<g class="bs-grid"><path d="M30 40v26M40 40v28M56 40v28M66 40v26M22 50h52M24 58h48"/></g>' +
+        '</svg>' +
+        '<span class="basket-count" id="basketCount">' + (tickedN ? num(tickedN) + " في السلة" : "السلة فاضية") + '</span>' +
+      '</div>' +
+      '<div class="serv-row"><span class="lbl">لعدد:</span>' +
       '<button class="serv step-btn" data-servstep="-1">−</button>' +
       '<input class="serv-input" id="servInput" type="number" inputmode="numeric" min="1" max="60" value="' + serv + '">' +
       '<button class="serv step-btn" data-servstep="1">+</button>' +
@@ -524,9 +543,10 @@
       r.ing.map(function (it) {
         var nm = ingById[it.id] ? ingById[it.id].name : it.id;
         var have = STAPLES[it.id] || picked[it.id];
-        return '<div class="ing-row' + (have ? " have" : "") + '"><span class="n">' +
+        return '<button type="button" class="ing-row' + (have ? " have" : "") + (ticked[it.id] ? " ticked" : "") +
+          '" data-tick="' + it.id + '" aria-pressed="' + (ticked[it.id] ? "true" : "false") + '"><span class="n">' +
           (ingById[it.id] && ingById[it.id].emoji ? ingById[it.id].emoji + " " : "") + nm +
-          '</span><span class="q">' + qtyHTML(it, factor) + "</span></div>";
+          '</span><span class="q">' + qtyHTML(it, factor) + "</span></button>";
       }).join("") + "</div></div>";
 
     html += '<div class="block"><h3>' + (r.methods.length > 1 ? m.name : "الخطوات") + "</h3>" +
@@ -553,6 +573,7 @@
       "</div>" + (cooked[r.id] ? '<p class="res-sum">طبختها ' + num(cooked[r.id].n) + " مرة · آخر مرة " + cooked[r.id].last + "</p>" : "") + "</div>";
 
     $("#recipeBody").innerHTML = html;
+    try { wireBasket(r.id); } catch (e) {}
     $("#favBtn").onclick = function () {
       if (favs[r.id]) { delete favs[r.id]; toast("شيلناها من المفضلة"); }
       else { favs[r.id] = 1; toast("ضفناها في المفضلة"); }
@@ -1148,6 +1169,40 @@
       navigator.serviceWorker.register("sw.js").catch(function () {});
     });
   }
+  /* ================= سلة المقادير ================= */
+  var tickState = {};
+  function wireBasket(rid) {
+    var wrap = document.getElementById("basketWrap");
+    if (!wrap) return;
+    var rows = document.querySelectorAll("#recipeBody .ing-row[data-tick]");
+    function paint() {
+      var t = tickState[rid] || {};
+      var n = 0, total = 0;
+      Array.prototype.forEach.call(rows, function (row) {
+        total++;
+        var on = !!t[row.dataset.tick];
+        if (on) n++;
+        row.classList.toggle("ticked", on);
+        row.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      wrap.dataset.t = n;
+      wrap.dataset.all = total;
+      wrap.classList.toggle("empty", n === 0);
+      wrap.classList.toggle("full", total > 0 && n === total);
+      var c = document.getElementById("basketCount");
+      if (c) c.textContent = n === 0 ? "السلة فاضية" : (n === total ? "كل المقادير في السلة ✅" : num(n) + " في السلة · فاضل " + num(total - n));
+    }
+    Array.prototype.forEach.call(rows, function (row) {
+      row.addEventListener("click", function () {
+        var id = row.dataset.tick;
+        if (!tickState[rid]) tickState[rid] = {};
+        if (tickState[rid][id]) delete tickState[rid][id]; else tickState[rid][id] = 1;
+        paint();
+      });
+    });
+    paint();
+  }
+
   /* ================= «اعمللي أكل النهاردة» — اقتراح واحد بضغطة ================= */
   (function wireToday() {
     var btn = document.getElementById("todayBtn");

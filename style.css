@@ -473,3 +473,71 @@ html[data-theme="dark"] .pgroup-body .chip.on{color:#0c1813}
 .today-btn{width:100%;margin-top:14px;min-height:52px;font-size:16.5px;font-weight:800;border-radius:16px}
 .today-hint{margin:10px 2px 0;font-size:13.5px;line-height:1.7;color:var(--muted)}
 .today-hint b{color:var(--green)}
+
+/* ===== الحلة اللي بتغلي على النار (مؤقت الطبخ) ===== */
+.pot-wrap{width:64px;height:58px;flex:0 0 auto;display:grid;place-items:center;cursor:pointer;position:relative;border-radius:12px}
+.pot-wrap:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.pot-svg{width:100%;height:100%;overflow:visible}
+.pot-shadow{fill:#2b3a33;opacity:.9}
+.pot-rim{fill:#8c9a92}
+.pot-handle{fill:none;stroke:#8c9a92;stroke-width:3;stroke-linecap:round}
+.pot-lid{fill:#a9b7ae}
+.pot-knob{fill:#8c9a92}
+.pot-bubbles{opacity:0}
+.bb{fill:#dfe9e2;opacity:0;transform-box:fill-box;transform-origin:center}
+.pot-flame{opacity:0;transform-box:fill-box;transform-origin:50% 100%}
+.pot-f1{fill:#f0a33a}
+.pot-f2{fill:#ffd37a}
+/* بارد: مفيش نار ولا فقاعات */
+.pot-wrap.cold .pot-flame{opacity:0}
+.pot-wrap.cold .pot-bubbles{opacity:0}
+/* على النار */
+.pot-wrap.hot .pot-flame{opacity:1;animation:flame-flick .9s ease-in-out infinite}
+.pot-wrap.hot .pot-f1{fill:#ef7a2a}
+.pot-wrap.hot .pot-f2{fill:#ffc45e}
+.pot-wrap.hot .pot-bubbles{opacity:1}
+.pot-wrap.hot .bb1{animation:bub 1.9s ease-in-out infinite}
+.pot-wrap.hot .bb2{animation:bub 2.3s ease-in-out infinite .35s}
+.pot-wrap.hot .bb3{animation:bub 2.1s ease-in-out infinite .7s}
+.pot-wrap.hot .pot-lid{fill:#b7c4bb}
+/* نار هادية في الآخر */
+.pot-wrap.low .pot-flame{animation-duration:1.8s;transform:scaleY(.45)}
+.pot-wrap.low .pot-f1{fill:#d9662a}
+.pot-wrap.low .bb{animation-duration:3.4s;opacity:.75}
+@keyframes flame-flick{0%,100%{transform:scaleY(1) scaleX(1)}50%{transform:scaleY(.82) scaleX(1.06)}}
+@keyframes bub{0%{transform:translateY(4px) scale(.6);opacity:0}30%{opacity:.9}100%{transform:translateY(-14px) scale(1);opacity:0}}
+.pot-time{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);font-size:10.5px;font-weight:800;color:var(--green);
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:1px 6px;white-space:nowrap}
+html[data-theme="dark"] .pot-time{color:#e8f1ea}
+html[data-theme="dark"] .pot-shadow{fill:#0e1a14}
+html[data-theme="dark"] .pot-lid{fill:#5f6f66}
+html[data-theme="dark"] .pot-rim,html[data-theme="dark"] .pot-knob{fill:#4d5c54}
+html[data-theme="dark"] .pot-handle{stroke:#4d5c54}
+@media (prefers-reduced-motion:reduce){
+  .pot-wrap.hot .pot-flame,.pot-wrap.hot .bb{animation:none}
+  .pot-wrap.hot .pot-bubbles{opacity:.5}
+}
+
+/* ===== سلة المقادير ===== */
+.basket-wrap{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+.basket-svg{width:56px;height:44px;flex:0 0 auto;overflow:visible}
+.bs-body{fill:#c9a87a;opacity:.35}
+.bs-rim{fill:#b08c58;opacity:.55}
+.bs-handle{fill:none;stroke:#b08c58;stroke-width:3;stroke-linecap:round;opacity:.6}
+.bs-grid path{stroke:#8a6b3f;stroke-width:1.2;opacity:.35;fill:none}
+.bs-fill{opacity:1}
+.bf{fill:#2f7d4f;opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .25s ease,transform .25s ease;transform:translateY(-6px) scale(.7)}
+.basket-wrap[data-t="1"] .bf1,
+.basket-wrap[data-t="2"] .bf1,.basket-wrap[data-t="2"] .bf2,
+.basket-wrap[data-t="3"] .bf1,.basket-wrap[data-t="3"] .bf2,.basket-wrap[data-t="3"] .bf3,
+.basket-wrap.full .bf,.basket-wrap[data-t="4"] .bf1,.basket-wrap[data-t="4"] .bf2,.basket-wrap[data-t="4"] .bf3,.basket-wrap[data-t="4"] .bf4{opacity:1;transform:translateY(0) scale(1)}
+.basket-wrap[data-t="5"] .bf,.basket-wrap.full .bf{opacity:1;transform:translateY(0) scale(1)}
+.basket-count{font-size:12.5px;color:var(--muted);line-height:1.5}
+.basket-wrap.empty .basket-count{color:var(--muted)}
+.basket-wrap.full .basket-count{color:var(--green);font-weight:700}
+.ing-row{width:100%;text-align:start;border:0;background:none;font:inherit;cursor:pointer;display:flex;gap:8px;align-items:center;border-radius:10px}
+.ing-row.ticked .n{text-decoration:line-through;opacity:.55}
+.ing-row.ticked::before{content:"✓";color:var(--green);font-weight:800;margin-inline-end:2px}
+html[data-theme="dark"] .bs-body{fill:#7a6a4e;opacity:.5}
+html[data-theme="dark"] .bf{fill:#5ec98a}
+@media (prefers-reduced-motion:reduce){ .bf{transition:none} }

@@ -40,6 +40,29 @@
         '<span class="cook-name" id="cookName"></span>' +
         '<span class="cook-count" id="cookCount"></span>' +
       "</div>" +
+
+      '<div class="pot-wrap cold" id="potWrap" role="button" tabindex="0" aria-label="الحلة — مفيش حاجة على النار">' +
+        '<svg class="pot-svg" viewBox="0 0 96 84" aria-hidden="true">' +
+          '<g class="pot-flame">' +
+            '<path class="fl pot-f1" d="M48 78c-9 0-15-5-15-11 0-6 6-8 6-13 3 3 4 6 4 8 2-3 3-7 3-11 4 4 6 8 6 12 2-2 3-5 3-8 4 4 5 8 5 12 0 6-6 11-12 11z"/>' +
+            '<path class="fl pot-f2" d="M48 76c-5 0-8-3-8-6 0-4 4-5 4-8 3 3 4 5 4 7 2-2 3-4 3-7 3 3 5 5 5 8 0 3-3 6-8 6z"/>' +
+          '</g>' +
+          '<g class="pot-body">' +
+            '<path class="pot-shadow" d="M20 42h56a4 4 0 0 1 4 4v10a14 14 0 0 1-14 14H30a14 14 0 0 1-14-14V46a4 4 0 0 1 4-4z"/>' +
+            '<rect class="pot-rim" x="16" y="38" width="64" height="7" rx="3.5"/>' +
+            '<path class="pot-handle" d="M14 48h-4a4 4 0 0 0 0 8h4M82 48h4a4 4 0 0 1 0 8h-4"/>' +
+            '<g class="pot-bubbles">' +
+              '<circle class="bb bb1" cx="36" cy="56" r="2.6"/>' +
+              '<circle class="bb bb2" cx="48" cy="60" r="3.1"/>' +
+              '<circle class="bb bb3" cx="60" cy="56" r="2.3"/>' +
+            '</g>' +
+            '<path class="pot-lid" d="M22 38c0-9 11-15 26-15s26 6 26 15z"/>' +
+            '<circle class="pot-knob" cx="48" cy="21" r="3.2"/>' +
+          '</g>' +
+        '</svg>' +
+        '<span class="pot-time" id="potTime" hidden></span>' +
+      "</div>" +
+
       '<div class="cook-body"><div class="cook-step" id="cookStep"></div>' +
         '<div class="cook-timerline" id="cookTimerLine"></div></div>' +
       '<div class="cook-bottom">' +
@@ -49,6 +72,20 @@
       '<div class="timer-bar" id="timerBar"></div>';
     document.body.appendChild(d);
 
+    var pw = document.getElementById("potWrap");
+    if (pw) {
+      var showLeft = function () {
+        var tt = document.getElementById("potTime");
+        if (!tt) return;
+        if (!pw.dataset.left) { tt.hidden = true; toast("مفيش حاجة على النار دلوقتي"); return; }
+        tt.hidden = false;
+        tt.textContent = "فاضل " + pw.dataset.left;
+        clearTimeout(pw._t);
+        pw._t = setTimeout(function () { tt.hidden = true; }, 3500);
+      };
+      pw.onclick = showLeft;
+      pw.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showLeft(); } };
+    }
     $("#cookClose").onclick = function () { closeCook(); };
     $("#cookPrev").onclick = function () { go(-1); };
     $("#cookNext").onclick = function () { go(1); };
@@ -131,6 +168,29 @@
     return t.id;
   }
 
+  /* ---------- الحلة اللي بتغلي على النار ---------- */
+  function updatePot() {
+    var w = document.getElementById("potWrap");
+    if (!w) return;
+    var live = timers.filter(function (t) { return t.end > Date.now(); });
+    if (!live.length) {
+      w.className = "pot-wrap cold";
+      w.setAttribute("aria-label", "الحلة — مفيش حاجة على النار");
+      w.dataset.left = "";
+      var tt = document.getElementById("potTime");
+      if (tt) tt.hidden = true;
+      return;
+    }
+    live.sort(function (a, b) { return a.end - b.end; });
+    var t = live[0];
+    var left = t.end - Date.now();
+    var ratio = Math.max(0, Math.min(1, left / (t.total * 1000)));
+    var low = ratio <= 0.25;
+    w.className = "pot-wrap hot" + (low ? " low" : "");
+    w.dataset.left = fmt(left);
+    w.setAttribute("aria-label", "الحلة بتغلي — فاضل " + fmt(left) + (low ? " (نار هادية)" : ""));
+  }
+
   function fmt(ms) {
     var s = Math.max(0, Math.round(ms / 1000));
     var m = Math.floor(s / 60), r = s % 60;
@@ -140,7 +200,7 @@
   function renderTimers() {
     var bar = $("#timerBar");
     if (!bar) return;
-    if (!timers.length) { bar.classList.remove("on"); bar.innerHTML = ""; return; }
+    if (!timers.length) { bar.classList.remove("on"); bar.innerHTML = ""; updatePot(); return; }
     bar.classList.add("on");
     bar.innerHTML = timers.map(function (t) {
       var left = t.end - Date.now();
@@ -159,6 +219,7 @@
   }
 
   setInterval(function () {
+    updatePot();
     if (!timers.length) return;
     var fired = [];
     timers.forEach(function (t) {
