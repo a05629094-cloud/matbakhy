@@ -70,7 +70,7 @@ window.RECIPES.push(
        "اسكب اللبن على المكرونة، ورش جبنة، ودخّلها الشواية دقيقتين لو بتحب الوش محمر."
      ]}
    ]},
-  {id:"fried_squid", name:"كاليماري مقلي", emoji:"🦑", cuisine:"بحري", cats:["غدا","عشا"], time:25, serves:4,
+  {id:"fried_squid", name:"كاليماري مقلي حلقات", emoji:"🦑", cuisine:"بحري", cats:["غدا","عشا"], time:25, serves:4,
    desc:"حلقات كاليماري مقرمشة بالدقيق والبهارات.",
    ing:[{id:"squid",n:500,u:"جم"},{id:"flour",n:1,u:"كوب"},{id:"paprika",n:1,u:"ملعقة صغيرة"},
         {id:"garlic",n:2,u:"فص"},{id:"lemon",n:1,u:"حبة"},{id:"oil",n:1,u:"لتر"},{id:"salt",t:"حسب الذوق"}],

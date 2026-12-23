@@ -111,7 +111,7 @@ window.RECIPES.push(
        "رصّ العيش والحمص والزبادي وقدّمها."
      ]}
    ]},
-  {id:"sayadieh", name:"صيادية سمك", emoji:"🐟", cuisine:"شامي", cats:["غدا"], time:60, serves:4,
+  {id:"sayadieh", name:"صيادية سمك بالمكسرات", emoji:"🐟", cuisine:"شامي", cats:["غدا"], time:60, serves:4,
    desc:"رز بمرقة السمك والبهارات مع سمك محمر.",
    ing:[{id:"fish",n:4,u:"سمكة"},{id:"rice",n:2.5,u:"كوب"},{id:"onion",n:3,u:"حبة"},
         {id:"cumin",n:1,u:"ملعقة كبيرة"},{id:"turmeric",n:1,u:"ملعقة صغيرة"},{id:"oil",n:1,u:"كوب"},

@@ -177,7 +177,7 @@
   }
   function badgeFor(r) {
     var a = analysis(r);
-    if (!pickedIds().length) return { cls: "far", txt: num(r.time) + " دقيقة" };
+    if (!pickedIds().length) return null;
     if (a.miss.length === 0) return { cls: "ready", txt: "جاهزة تعملها" };
     if (a.miss.length === 1) return { cls: "near", txt: "ناقصك حاجة" };
     return { cls: "far", txt: "ناقصك " + num(a.miss.length) };
@@ -261,7 +261,7 @@
       thumbHTML(r) +
       '<span class="rc-body"><span class="rc-name">' + r.name + "</span>" +
       '<span class="rc-meta">' + meta + "</span></span>" +
-      '<span class="badge ' + b.cls + '">' + b.txt + "</span></button>";
+      (b ? '<span class="badge ' + b.cls + '">' + b.txt + "</span>" : "") + "</button>";
   }
 
   function bindTabs(el, getActive, setActive, onChange) {
