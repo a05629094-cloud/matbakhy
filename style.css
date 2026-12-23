@@ -463,3 +463,100 @@ html[data-theme="dark"] .pgroup-body .chip.on{color:#0c1813}
 .brand-row{display:flex;align-items:center;gap:8px;min-width:0}
 .brand-emblem{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:0 0 auto;
   box-shadow:0 1px 2px rgba(0,0,0,.14);background:var(--surface)}
+
+/* ===================== تخطيط متجاوب: موبايل / تابلت / كمبيوتر ===================== */
+/* الأساس (320–767) زي ما هو بالظبط — أي تعديل هنا يبدأ من 768 */
+
+@media (min-width:768px){
+  :root{--maxw:780px}
+  main{padding:0 24px}
+  .list,#resList,#browseList,#favList,#shopList,#mineList{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .rc{padding:12px}
+  .rc-name{font-size:16.5px}
+  /* شريط سفلي حقيقي بدل الحبة العايمة */
+  .nav{padding:0}
+  .nav-inner{width:min(var(--maxw),100%);margin:0 auto;padding:0 12px}
+  .nav button{padding:12px 8px 11px;font-size:12.5px;gap:5px}
+  .nav button .ni svg{width:24px;height:24px}
+  /* المختار: شبكة مكونات مش عمود ضيق */
+  .pgroup-body .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:9px}
+  .pgroup-body .chip{justify-content:center;text-align:center}
+  /* صفحة الوصفة: مقياس قراءة مريح */
+  #recipeBody{max-width:760px;margin:0 auto}
+  .rp-photo{max-height:340px}
+  .sheet-body{padding:20px max(20px,calc((100% - 720px)/2))}
+  .myform-card{max-width:560px}
+  .toast{max-width:420px}
+}
+
+@media (min-width:1024px){
+  :root{--maxw:1040px}
+  .list,#resList,#browseList,#favList,#shopList,#mineList{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  body{font-size:17px}
+  .rp-title{font-size:30px}
+  #recipeBody{max-width:820px}
+  .steps .step,#recipeBody .res-sum,#recipeBody .block p{max-width:72ch;margin-inline:auto}
+  .rp-hero{padding:26px 24px}
+  .sheet-body{padding:24px max(24px,calc((100% - 820px)/2))}
+}
+
+@media (min-width:1440px){
+  :root{--maxw:1200px}
+  .list,#resList,#browseList,#favList,#shopList,#mineList{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #recipeBody{max-width:860px}
+}
+
+/* منع أي فايض أفقي مهما كان العرض */
+@media (min-width:768px){
+  html,body{overflow-x:hidden}
+  .rc,.pgroup,.block,.rp-hero{min-width:0}
+  .rc-name,.rp-title{overflow-wrap:anywhere}
+}
+
+/* ===================== شاشة تلفزيون: مسافة مشاهدة كبيرة + ريموت ===================== */
+@media (min-width:1600px){
+  :root{--maxw:1440px}
+  body{font-size:19px}
+  main{padding:0 clamp(24px,4vw,96px)}
+  .list,#resList,#browseList,#favList,#shopList,#mineList{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+  .rc{padding:16px}
+  .rc-name{font-size:20px}
+  .rc-tile{width:64px;height:64px;flex-basis:64px}
+  .rp-title{font-size:34px}
+  .rp-desc,.steps .step,#recipeBody .res-sum,#recipeBody .block p{font-size:18px;line-height:1.85;max-width:78ch}
+  .chip{font-size:16px;padding:12px 16px;min-height:48px}
+  .pgroup-btn{font-size:18px;min-height:64px;padding:18px 20px}
+  .btn,.tools-row button{font-size:16px;min-height:52px}
+  .icon-btn{width:48px;height:48px;flex-basis:48px}
+  .nav button{font-size:15px;padding:14px 10px}
+  .nav button .ni svg{width:28px;height:28px}
+  /* هوامش أمان للتلفزيون (overscan) */
+  .app-head{padding-inline:max(16px,5vw)}
+  #recipeBody{max-width:1000px}
+}
+@media (min-width:2400px){
+  :root{--maxw:1800px}
+  body{font-size:21px}
+  .list,#resList,#browseList,#favList,#shopList,#mineList{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .rp-title{font-size:40px}
+  #recipeBody{max-width:1200px}
+}
+
+/* ريموت: فوكس واضح جدًا وحركة أسهم */
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:14px}
+.rc:focus-visible,.chip:focus-visible,.pgroup-btn:focus-visible,.btn:focus-visible,.nav button:focus-visible{
+  outline:3px solid var(--gold);outline-offset:3px;box-shadow:0 0 0 6px color-mix(in srgb,var(--gold) 22%,transparent)}
+@media (min-width:1600px){
+  :focus-visible{outline-width:4px}
+}
+
+/* تلفزيون/شاشة كبيرة: مجموعات المكونات شبكة، والهيدر مايتفرطش */
+@media (min-width:1600px){
+  .app-head{max-width:var(--maxw);margin:0 auto;justify-content:flex-end;gap:12px}
+  .app-head .brand{margin-inline-end:auto}
+  #ingGroups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+  #ingGroups .pgroup{margin-bottom:0}
+}
+@media (min-width:2400px){
+  #ingGroups{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
