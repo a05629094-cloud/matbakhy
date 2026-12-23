@@ -554,7 +554,14 @@
       if (r && (!worst || r.t > worst.t)) worst = { t: r.t, n: r.n };
     });
     if (!worst) return null;
-    return "قبل ما تاكل، اتأكد إن " + worst.n + " وصلت " + worst.t + "°م من جوه بترمومتر مطبخ. الوقت اللي فوق تقديري مش ضمان — لو مفيش ترمومتر: العصارة تطلع صافية والسمك يتفتت بالشوكة.";
+    var SEA = { fish: 1, fishfillet: 1, seabream: 1, mullet: 1, shrimp: 1, squid: 1, sardines: 1 };
+    var MEATY = { chicken: 1, pigeon: 1, meat: 1, veal: 1, lamb: 1, minced: 1, liver: 1, sausage: 1, hotdog: 1 };
+    var hasMeat = ids.some(function (id) { return MEATY[id]; });
+    var hasSea = ids.some(function (id) { return SEA[id]; });
+    var txt = "قبل ما تاكل، درجة حرارة " + worst.n + " من جوه لازم توصل " + worst.t + "°م، وده اللي بيتقاس بترمومتر مطبخ. الوقت اللي فوق تقديري مش ضمان.";
+    if (hasMeat) txt += " الترمومتر هو الطريقة الوحيدة اللي تضمن الاستواء من جوه، ولو مفيش عندك واحد لازم تجيبه، هو رخيص ومفيش بديل عنه.";
+    if (hasSea) txt += " ولو مفيش ترمومتر للسمك: لازم يتفتت بالشوكة ويبقى لونه معتم من جوه.";
+    return txt;
   }
   function pickedByKind() {
     var out = { protein: [], sea: [], veg: [], starch: [], dairy: [], aroma: [], sweet: [] };
