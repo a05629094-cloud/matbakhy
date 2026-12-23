@@ -92,6 +92,8 @@ html[data-theme="dark"] .st-cta{color:#0c1813}
 .st-m{font-size:13px;color:var(--muted);margin:2px 0 0}
 .block.safety{border-color:var(--gold);background:var(--gold-soft)}
 .block.safety h3{color:var(--gold)}
+.credit a{color:var(--green);text-decoration:none;font-weight:700}
+.credit a:hover{text-decoration:underline}
 </style>
 <script type="application/ld+json">${o.ld}</script>
 </head>
