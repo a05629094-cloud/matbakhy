@@ -87,6 +87,77 @@
     alert(hit ? "علّمنا عليك مكونات البواقي — شوف النتايج." : "شوف عندك إيه وعلّم عليه.");
   }
 
+
+  /* ---- مناسبات ---- */
+  function occasionList() {
+    var R = window.RECIPES || [];
+    function byCats(list) {
+      return R.filter(function (r) {
+        return (r.cats || []).some(function (c) { return list.indexOf(c) >= 0; });
+      }).slice(0, 12);
+    }
+    return [
+      ["رمضان — فطار", byCats(["فطار"]).slice(0, 10)],
+      ["عيد — حلويات", byCats(["حلويات"]).slice(0, 10)],
+      ["عزومة وكرم ضيافة", R.filter(function (r) { return (r.cats || []).indexOf("عزومة") >= 0; }).slice(0, 12)],
+      ["عشا خفيف", byCats(["عشا"]).slice(0, 10)]
+    ];
+  }
+
+  function occasions() {
+    var d = $("#mbSheet");
+    if (!d) {
+      d = document.createElement("div");
+      d.id = "mbSheet";
+      d.className = "sheet";
+      document.body.appendChild(d);
+    }
+    var groups = occasionList();
+    d.innerHTML = '<div class="sheet-top"><button id="sheetX">✕</button><b>مناسبات</b><span></span></div>' +
+      '<div class="sheet-body">' + groups.map(function (g) {
+        return '<p class="section-title">' + g[0] + "</p><div class=\"chips\">" +
+          g[1].map(function (r) { return '<button class="chip" data-open="' + r.id + '">' + (r.emoji || "") + " " + r.name + "</button>"; }).join("") +
+          "</div>";
+      }).join("") + "</div>";
+    d.classList.add("on");
+    $("#sheetX").onclick = function () { d.classList.remove("on"); };
+    $$("[data-open]", d).forEach(function (b) {
+      b.onclick = function () { d.classList.remove("on"); location.hash = "#/r/" + b.dataset.open; };
+    });
+  }
+
+  /* ---- أكل المناطق ---- */
+  function regions() {
+    var R = window.RECIPES || [];
+    var groups = [
+      ["صعيدي", "صعيدي"],
+      ["سكندري", "سكندري"],
+      ["بحري (إسكندرية وبورسعيد)", "بحري"],
+      ["مصري بيتي", "مصري"],
+      ["مطاعم وشارع", "شارع"]
+    ];
+    var d = $("#mbSheet");
+    if (!d) {
+      d = document.createElement("div");
+      d.id = "mbSheet";
+      d.className = "sheet";
+      document.body.appendChild(d);
+    }
+    d.innerHTML = '<div class="sheet-top"><button id="sheetX">✕</button><b>أكل المناطق</b><span></span></div>' +
+      '<div class="sheet-body">' + groups.map(function (g) {
+        var list = R.filter(function (r) { return r.cuisine === g[1]; }).slice(0, 14);
+        if (!list.length) return "";
+        return '<p class="section-title">' + g[0] + " (" + R.filter(function (r) { return r.cuisine === g[1]; }).length + ")</p><div class=\"chips\">" +
+          list.map(function (r) { return '<button class="chip" data-open="' + r.id + '">' + (r.emoji || "") + " " + r.name + "</button>"; }).join("") +
+          "</div>";
+      }).join("") + "</div>";
+    d.classList.add("on");
+    $("#sheetX").onclick = function () { d.classList.remove("on"); };
+    $$("[data-open]", d).forEach(function (b) {
+      b.onclick = function () { d.classList.remove("on"); location.hash = "#/r/" + b.dataset.open; };
+    });
+  }
+
   function addTools() {
     var view = $("#view-picker");
     if (!view || $("#mbToolsRow")) return;
@@ -97,7 +168,9 @@
       '<button data-t="season">💸 إيه رخيص دلوقتي</button>' +
       '<button data-t="fix">🛠️ إصلاح الأكل</button>' +
       '<button data-t="tech">🍳 تقنيات المطبخ</button>' +
-      '<button data-t="left">♻️ عندي بواقي</button>';
+      '<button data-t="left">♻️ عندي بواقي</button>' +
+      '<button data-t="occ">🎉 مناسبات</button>' +
+      '<button data-t="reg">🗺️ أكل المناطق</button>';
     var hero = view.querySelector(".hero");
     if (hero && hero.nextSibling) view.insertBefore(row, hero.nextSibling);
     else view.appendChild(row);
@@ -109,6 +182,8 @@
       else if (t === "fix") overlay("إصلاح الأكل", FIX);
       else if (t === "tech") overlay("تقنيات المطبخ", TECH);
       else if (t === "left") leftovers();
+      else if (t === "occ") occasions();
+      else if (t === "reg") regions();
     };
   }
   function init() { addTools(); setInterval(addTools, 1500); }
