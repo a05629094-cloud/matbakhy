@@ -140,8 +140,89 @@
     head.appendChild(b);
   }
 
+
+  /* ---------- ألبوم «طبختها» ---------- */
+  var LS_ALBUM = "matbakhy.album.v1";
+  function albumLoad() { try { return JSON.parse(localStorage.getItem(LS_ALBUM) || "[]") || []; } catch (e) { return []; } }
+  function albumSave(a) { try { localStorage.setItem(LS_ALBUM, JSON.stringify(a)); return true; } catch (e) { alert("المساحة اتملّت — امسح صورة قديمة الأول."); return false; } }
+
+  function compress(file, cb) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement("canvas");
+        var max = 720;
+        var sc = Math.min(1, max / Math.max(img.width, img.height));
+        c.width = Math.round(img.width * sc);
+        c.height = Math.round(img.height * sc);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        cb(c.toDataURL("image/jpeg", 0.7));
+      };
+      img.onerror = function () { cb(""); };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
+
+  function albumBlock() {
+    var view = document.querySelector("#view-mine");
+    if (!view || document.getElementById("albumWrap")) return;
+    var wrap = document.createElement("div");
+    wrap.id = "albumWrap";
+    wrap.className = "album-wrap";
+    wrap.innerHTML =
+      '<div class="section-head"><h2>ألبوم طبختها</h2>' +
+      '<button class="btn btn-sm" id="albumAdd">+ صورة</button></div>' +
+      '<div class="album-grid" id="albumGrid"></div>' +
+      '<input type="file" id="albumFile" accept="image/*" hidden>';
+    var list = document.querySelector("#mineList");
+    if (list && list.parentNode) list.parentNode.insertBefore(wrap, list);
+    else view.appendChild(wrap);
+
+    document.getElementById("albumAdd").onclick = function () { document.getElementById("albumFile").click(); };
+    document.getElementById("albumFile").onchange = function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      compress(f, function (data) {
+        if (!data) return;
+        var a = albumLoad();
+        a.unshift({ img: data, date: new Date().toLocaleDateString("ar-EG", { day: "numeric", month: "long" }) });
+        if (a.length > 40) a = a.slice(0, 40);
+        if (albumSave(a)) renderAlbum();
+        e.target.value = "";
+      });
+    };
+    renderAlbum();
+  }
+
+  function renderAlbum() {
+    var g = document.getElementById("albumGrid");
+    if (!g) return;
+    var a = albumLoad();
+    if (!a.length) {
+      g.innerHTML = '<p class="res-sum">صور الأكل اللي عملته بإيدك هتتجمع هنا. اضغط «+ صورة» واختار صورة من موبايلك.</p>';
+      return;
+    }
+    g.innerHTML = a.map(function (it, i) {
+      return '<div class="album-item"><img src="' + it.img + '" alt="طبختها"><span>' + it.date +
+        '</span><button data-adel="' + i + '">✕</button></div>';
+    }).join("");
+    $$("[data-adel]", g).forEach(function (b) {
+      b.onclick = function () {
+        var a2 = albumLoad();
+        a2.splice(+b.dataset.adel, 1);
+        albumSave(a2);
+        renderAlbum();
+      };
+    });
+  }
+
+  function init2() { albumBlock(); setInterval(albumBlock, 1500); }
+
   function init() {
     register();
+    init2();
     addButton();
     setInterval(addButton, 1200);
   }
