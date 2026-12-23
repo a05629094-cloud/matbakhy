@@ -31,21 +31,12 @@
   /* ---------- واجهة الطبخ ---------- */
   function buildCookUI() {
     if ($("#cookOverlay")) return;
-    var d = document.createElement("div");
-    d.id = "cookOverlay";
-    d.className = "cook-overlay";
-    d.innerHTML =
-      '<div class="cook-top">' +
-        '<button class="cook-x" id="cookClose" aria-label="اقفل">✕</button>' +
-        '<span class="cook-name" id="cookName"></span>' +
-        '<span class="cook-count" id="cookCount"></span>' +
-      "</div>" +
-
+    var potMarkup =
       '<div class="pot-wrap cold" id="potWrap" role="button" tabindex="0" aria-label="الحلة — مفيش حاجة على النار">' +
-        '<svg class="pot-svg" viewBox="0 0 96 84" aria-hidden="true">' +
+        '<svg class="pot-svg" viewBox="0 0 96 92" aria-hidden="true">' +
           '<g class="pot-flame">' +
-            '<path class="fl pot-f1" d="M48 78c-9 0-15-5-15-11 0-6 6-8 6-13 3 3 4 6 4 8 2-3 3-7 3-11 4 4 6 8 6 12 2-2 3-5 3-8 4 4 5 8 5 12 0 6-6 11-12 11z"/>' +
-            '<path class="fl pot-f2" d="M48 76c-5 0-8-3-8-6 0-4 4-5 4-8 3 3 4 5 4 7 2-2 3-4 3-7 3 3 5 5 5 8 0 3-3 6-8 6z"/>' +
+            '<path class="fl pot-f1" d="M48 91c-11 0-18-6-18-13 0-7 7-9 7-15 4 4 5 7 5 10 2-4 4-8 4-13 5 5 7 9 7 14 2-2 3-6 3-9 5 5 6 9 6 13 0 7-7 13-14 13z"/>' +
+            '<path class="fl pot-f2" d="M48 89c-6 0-10-4-10-8 0-5 5-6 5-10 4 4 5 6 5 9 2-2 3-5 3-8 4 3 6 6 6 9 0 4-4 8-9 8z"/>' +
           '</g>' +
           '<g class="pot-body">' +
             '<path class="pot-shadow" d="M20 42h56a4 4 0 0 1 4 4v10a14 14 0 0 1-14 14H30a14 14 0 0 1-14-14V46a4 4 0 0 1 4-4z"/>' +
@@ -60,10 +51,23 @@
             '<circle class="pot-knob" cx="48" cy="21" r="3.2"/>' +
           '</g>' +
         '</svg>' +
-        '<span class="pot-time" id="potTime" hidden></span>' +
+      '</div>' +
+      '<span class="pot-time" id="potTime" hidden></span>';
+    var d = document.createElement("div");
+    d.id = "cookOverlay";
+    d.className = "cook-overlay";
+    d.innerHTML =
+      '<div class="cook-top">' +
+        '<button class="cook-x" id="cookClose" aria-label="اقفل">✕</button>' +
+        '<span class="cook-name" id="cookName"></span>' +
+        '<span class="cook-count" id="cookCount"></span>' +
       "</div>" +
 
-      '<div class="cook-body"><div class="cook-step" id="cookStep"></div>' +
+      "</div>" +
+
+      '<div class="cook-body">' +
+        '<div class="pot-row">' + potMarkup + '</div>' +
+        '<div class="cook-step" id="cookStep"></div>' +
         '<div class="cook-timerline" id="cookTimerLine"></div></div>' +
       '<div class="cook-bottom">' +
         '<button class="cook-nav" id="cookPrev">‹ السابق</button>' +

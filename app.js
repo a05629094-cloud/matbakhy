@@ -1190,7 +1190,7 @@
       wrap.classList.toggle("empty", n === 0);
       wrap.classList.toggle("full", total > 0 && n === total);
       var c = document.getElementById("basketCount");
-      if (c) c.textContent = n === 0 ? "السلة فاضية" : (n === total ? "كل المقادير في السلة ✅" : num(n) + " في السلة · فاضل " + num(total - n));
+      if (c) c.innerHTML = n === 0 ? "السلة فاضية" : (n === total ? "كل المقادير في السلة ✅" : num(n) + " في السلة · فاضل " + num(total - n));
     }
     Array.prototype.forEach.call(rows, function (row) {
       row.addEventListener("click", function () {
