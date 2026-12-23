@@ -22,7 +22,8 @@
       '<div class="plan-top"><button id="planClose">✕</button><b>خطة الأسبوع</b>' +
       '<button id="planShare" class="plan-share">شارك</button></div>' +
       '<div class="plan-body" id="planBody"></div>' +
-      '<div class="plan-foot"><button class="btn btn-primary" id="planShop">🛒 ضيف مقادير الخطة للمشتريات</button></div>';
+      '<div class="plan-foot"><p class="res-sum" id="planBudget"></p>' +
+      '<button class="btn btn-primary" id="planShop">🛒 ضيف مقادير الخطة للمشتريات</button></div>';
     document.body.appendChild(d);
     $("#planClose").onclick = function () { d.classList.remove("on"); };
     $("#planShare").onclick = sharePlan;
@@ -30,8 +31,32 @@
     render();
   }
 
+  var TIER = { "رخيصة": 70, "متوسطة": 140, "غالية شوية": 240 };
+  function budgetLine() {
+    var total = 0, n = 0;
+    Object.keys(plan).forEach(function (k) {
+      var r = recipeById(plan[k]);
+      if (!r) return;
+      n++;
+      total += tierOf(r);
+    });
+    var el = $("#planBudget");
+    if (!el) return;
+    if (!n) { el.textContent = "اختار أكلات الأيام وهحسبلك تكلفة تقديرية."; return; }
+    el.innerHTML = num(n) + " وجبة · تكلفة تقديرية " + num(total) + "–" + num(Math.round(total * 1.35)) + " جنيه للعيلة (٤ أفراد).";
+  }
+  function tierOf(r) {
+    var PRICEY = { meat: 1, veal: 1, lamb: 1, minced: 1, pigeon: 1, seabream: 1, mullet: 1, shrimp: 1, basturma: 1, pine_nuts: 1 };
+    var p = (r.ing || []).filter(function (i) { return PRICEY[i.id]; }).length;
+    if (p >= 1 && (r.ing || []).length > 6) return TIER["غالية شوية"];
+    if (p >= 1) return TIER["متوسطة"];
+    return TIER["رخيصة"];
+  }
+  function num(n) { return "<bdi>" + n + "</bdi>"; }
+
   function render() {
     var body = $("#planBody");
+    budgetLine();
     body.innerHTML = DAYS.map(function (day, i) {
       var id = plan[i];
       var r = id ? recipeById(id) : null;
