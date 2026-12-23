@@ -158,6 +158,32 @@
     });
   }
 
+
+  /* ---- عن التطبيق ---- */
+  function about() {
+    var d = $("#mbSheet");
+    if (!d) {
+      d = document.createElement("div");
+      d.id = "mbSheet";
+      d.className = "sheet";
+      document.body.appendChild(d);
+    }
+    var rows = [
+      ["مطبخي إيه؟", "تطبيق أكل مصري بيقولك تطبخ إيه من المكونات اللي عندك، بالعامية، مع المقادير والخطوات والناقص."],
+      ["الصور", "الصور اللي في التطبيق صور توضيحية متولّدة بنفس أسلوب التصوير الفوتوغرافي — مش صور فوتوغرافية حقيقية للأطباق، ومفيش عليها أي حقوق ملكية."],
+      ["سلامة الطعام", "درجات الاستواء الداخلية (فراخ ٧٤°، لحمة مفرومة ٧١°، ستيك وسمك ٦٣°، بيض ٧١°) مأخوذة من USDA / foodsafety.gov. أوقات الفرن تقديرية مش ضمان — الترمومتر هو اللي يقرر."],
+      ["بياناتك", "كل حاجة (المفضلة، المشتريات، خطتك، صورك، وصفاتك) متخزنة على جهازك بس. مفيش حساب ولا سيرفر بياخد بياناتك."],
+      ["فلوس وإعلانات", "التطبيق مجاني، مفيش إعلانات، ومفيش أي حاجة مدفوعة."],
+      ["أوفلاين", "بعد أول فتح بيشتغل من غير نت. الصور بتتحفظ لما تفتح الأكلة أول مرة."]
+    ];
+    d.innerHTML = '<div class="sheet-top"><button id="sheetX">✕</button><b>عن التطبيق</b><span></span></div>' +
+      '<div class="sheet-body">' + rows.map(function (r) {
+        return '<div class="sheet-row"><b>' + r[0] + "</b><p>" + r[1] + "</p></div>";
+      }).join("") + "</div>";
+    d.classList.add("on");
+    $("#sheetX").onclick = function () { d.classList.remove("on"); };
+  }
+
   function addTools() {
     var view = $("#view-picker");
     if (!view || $("#mbToolsRow")) return;
@@ -170,7 +196,8 @@
       '<button data-t="tech">🍳 تقنيات المطبخ</button>' +
       '<button data-t="left">♻️ عندي بواقي</button>' +
       '<button data-t="occ">🎉 مناسبات</button>' +
-      '<button data-t="reg">🗺️ أكل المناطق</button>';
+      '<button data-t="reg">🗺️ أكل المناطق</button>' +
+      '<button data-t="about">ℹ️ عن التطبيق</button>';
     var hero = view.querySelector(".hero");
     if (hero && hero.nextSibling) view.insertBefore(row, hero.nextSibling);
     else view.appendChild(row);
@@ -184,6 +211,7 @@
       else if (t === "left") leftovers();
       else if (t === "occ") occasions();
       else if (t === "reg") regions();
+      else if (t === "about") about();
     };
   }
   function init() { addTools(); setInterval(addTools, 1500); }
