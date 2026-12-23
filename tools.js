@@ -84,7 +84,7 @@
         if (c.textContent.indexOf(n) >= 0 && !c.classList.contains("on")) { c.click(); hit++; }
       });
     });
-    alert(hit ? "علّمنا عليك مكونات البواقي — شوف النتايج." : "شوف عندك إيه وعلّم عليه.");
+    if (window.MB_toast) window.MB_toast(hit ? "علّمنا عليك مكونات البواقي — شوف النتايج." : "شوف عندك إيه وعلّم عليه.");
   }
 
 

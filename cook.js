@@ -278,13 +278,14 @@
 /* ---------- بحث بالصوت + تثبيت التطبيق ---------- */
 (function () {
   "use strict";
-  var mic = document.getElementById("micBtn");
-  var input = document.getElementById("recSearch");
-  if (mic && input) {
-    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function wireMic(micId, inputId) {
+    var mic = document.getElementById(micId);
+    var input = document.getElementById(inputId);
+    if (!mic || !input) return;
     mic.onclick = function () {
       if (!SR) {
-        alert("المتصفح ده مش بيدعم البحث بالصوت. جرّب Chrome أو Safari.");
+        window.MB_toast && window.MB_toast("المتصفح ده مش بيدعم البحث بالصوت. جرّب Chrome أو Safari.");
         return;
       }
       var rec = new SR();
@@ -302,7 +303,8 @@
       try { rec.start(); } catch (err) { mic.classList.remove("listening"); }
     };
   }
-
+  wireMic("micIng", "ingSearch");
+  wireMic("micRec", "recSearch");
   /* install prompt */
   var deferred = null;
   window.addEventListener("beforeinstallprompt", function (e) {

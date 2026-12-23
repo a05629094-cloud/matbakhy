@@ -8,7 +8,7 @@
   function load() { try { return JSON.parse(localStorage.getItem(LS) || "[]") || []; } catch (e) { return []; } }
   function save(list) {
     try { localStorage.setItem(LS, JSON.stringify(list)); return true; }
-    catch (e) { alert("المساحة اتملّت. جرّب تشيل صورة من وصفة قديمة."); return false; }
+    catch (e) { window.MB_toast && window.MB_toast("المساحة اتملّت. جرّب تشيل صورة من وصفة قديمة."); return false; }
   }
 
   function toRecipe(u) {
@@ -82,9 +82,9 @@
 
   function saveRecipe(picked) {
     var name = ($("#myName").value || "").trim();
-    if (name.length < 2) { alert("اكتب اسم الأكلة"); return; }
+    if (name.length < 2) { window.MB_toast && window.MB_toast("اكتب اسم الأكلة"); return; }
     var steps = ($("#mySteps").value || "").split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
-    if (!steps.length) { alert("اكتب خطوة واحدة على الأقل"); return; }
+    if (!steps.length) { window.MB_toast && window.MB_toast("اكتب خطوة واحدة على الأقل"); return; }
     var rec = {
       id: "my-" + Date.now().toString(36),
       name: name,
@@ -102,7 +102,7 @@
       if (!save(list)) return;
       if (window.MB_addRecipe) window.MB_addRecipe(toRecipe(rec));
       $("#myForm").classList.remove("on");
-      alert("الوصفة اتحفظت ✅ هتلاقيها في «الوصفات» و«أكلاتي».");
+      window.MB_toast && window.MB_toast("الوصفة اتحفظت ✅ هتلاقيها في «الوصفات» و«أكلاتي».");
       if (window.MB_refresh) window.MB_refresh();
     };
     if (file) {
@@ -144,7 +144,7 @@
   /* ---------- ألبوم «طبختها» ---------- */
   var LS_ALBUM = "matbakhy.album.v1";
   function albumLoad() { try { return JSON.parse(localStorage.getItem(LS_ALBUM) || "[]") || []; } catch (e) { return []; } }
-  function albumSave(a) { try { localStorage.setItem(LS_ALBUM, JSON.stringify(a)); return true; } catch (e) { alert("المساحة اتملّت — امسح صورة قديمة الأول."); return false; } }
+  function albumSave(a) { try { localStorage.setItem(LS_ALBUM, JSON.stringify(a)); return true; } catch (e) { window.MB_toast && window.MB_toast("المساحة اتملّت — امسح صورة قديمة الأول."); return false; } }
 
   function compress(file, cb) {
     var fr = new FileReader();

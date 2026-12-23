@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var LS = "matbakhy.plan.v1";
-  var DAYS = ["السبت", "الحد", "الاتنين", "التلات", "الأربع", "الجمعة", "السبت الجاي"];
+  var DAYS = ["السبت", "الحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة"];
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   function load() { try { return JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) { return {}; } }
@@ -122,7 +122,7 @@
         if (window.MB_addToShop && window.MB_addToShop(it.id)) added++;
       });
     });
-    alert(added ? "ضفنا " + added + " حاجة لقائمة المشتريات" : "مفيش حاجات جديدة تتضاف");
+    if (window.MB_toast) window.MB_toast(added ? "ضفنا " + added + " حاجة لقائمة المشتريات" : "مفيش حاجات جديدة تتضاف");
   }
 
   function open() { build(); $("#planView").classList.add("on"); render(); }

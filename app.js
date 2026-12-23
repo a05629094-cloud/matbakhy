@@ -55,6 +55,7 @@
   window.MB_addToShop = function (id) { return addShop(id); };
   window.MB_shopCount = function () { return shop.length; };
   window.MB_refresh = function () { try { renderMine(); renderBrowse(); } catch (e) {} };
+  window.MB_toast = function (msg) { try { toast(msg); } catch (e) {} };
   RECIPES.forEach(function (r) {
     if (!r.methods || !r.methods.length) {
       r.methods = [{ name: "الطريقة الأساسية", time: r.time, serves: r.serves, steps: r.steps || [] }];
@@ -938,6 +939,10 @@
     applyTheme(t);
   };
 
+  /* favourites */
+  var favHead = $("#favBtnHead");
+  if (favHead) favHead.onclick = function () { renderFav(); show("fav"); };
+
   /* random */
   var head = $("#view-results .section-head");
   if (head) {
@@ -981,9 +986,22 @@
     else window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
   };
   var sc = $("#shopClear");
+  var scArmed = false;
   if (sc) sc.onclick = function () {
     if (!shop.length) return;
-    if (confirm("تفضّي قائمة المشتريات؟")) { shop = []; save(LS_SHOP, shop); renderShop(); }
+    if (!scArmed) {
+      scArmed = true;
+      sc.textContent = "متأكد؟ دوس تاني";
+      toast("دوس تاني عشان تفضّي القائمة");
+      setTimeout(function () { scArmed = false; sc.textContent = "فضّي القائمة"; }, 4000);
+      return;
+    }
+    scArmed = false;
+    sc.textContent = "فضّي القائمة";
+    shop = [];
+    save(LS_SHOP, shop);
+    renderShop();
+    toast("فضّينا قائمة المشتريات");
   };
 
   if ("serviceWorker" in navigator) {
