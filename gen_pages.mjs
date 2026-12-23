@@ -109,7 +109,7 @@ html[data-theme="dark"] .st-cta{color:#0c1813}
   ${o.safety}
   ${o.methods}
   <div class="block"><h3>أكلات تانية تعجبك</h3><div class="st-rel">${o.rel}</div></div>
-  <p class="credit">مطبخي · إعداد: علي أحمد</p>
+  <p class="credit">مطبخي · إعداد: علي أحمد · <a href="/about">عن مطبخي</a> · <a href="/faq">أسئلة شائعة</a> · <a href="/contact">اتصل بنا</a> · <a href="/privacy">الخصوصية</a></p>
 </div>
 </body>
 </html>
@@ -143,9 +143,12 @@ for (const r of RECIPES) {
   }));
 }
 
+const STATIC_PAGES = ["about", "faq", "contact", "privacy"];
 fs.writeFileSync("sitemap.xml",
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map((u) => `  <url><loc>${u}</loc><lastmod>${TODAY}</lastmod><changefreq>monthly</changefreq><priority>${u === BASE + "/" ? "1.0" : "0.7"}</priority></url>`).join("\n") +
+  "\n" +
+  STATIC_PAGES.map((p) => `  <url><loc>${BASE}/${p}</loc><lastmod>${TODAY}</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>`).join("\n") +
   "\n</urlset>\n");
 fs.writeFileSync("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
 console.log(`generated ${RECIPES.length} pages (${liteCount} new lite), ${urls.length} sitemap urls`);
