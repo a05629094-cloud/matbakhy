@@ -458,3 +458,8 @@ html[data-theme="dark"] .pg-count{color:#0c1813}
 html[data-theme="dark"] .pgroup-body .chip.on{color:#0c1813}
 .pick-sub{display:block;font-size:12px;line-height:1.5;color:var(--muted);margin-top:1px}
 .pick-info b{display:block;line-height:1.4}
+
+/* شعار صانع التطبيق (وش علي) في الهيدر */
+.brand-row{display:flex;align-items:center;gap:8px;min-width:0}
+.brand-emblem{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:0 0 auto;
+  box-shadow:0 1px 2px rgba(0,0,0,.14);background:var(--surface)}

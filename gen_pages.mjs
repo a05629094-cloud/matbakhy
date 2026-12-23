@@ -15,6 +15,28 @@ for (const f of DATA_FILES) {
 }
 const ING = win.INGREDIENTS || [];
 const RECIPES = win.RECIPES || [];
+
+// ---- الوصفات الجديدة: فهرس خفيف (data-new-index.js) + تفاصيل على أجزاء (data-new-N.js) ----
+const liteWin = { RECIPES_LITE: [], MB_DETAILS: {} };
+const liteFiles = ["data-new-index.js"].concat(
+  fs.readdirSync(".").filter((f) => /^data-new-\d+\.js$/.test(f))
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+);
+for (const f of liteFiles) {
+  if (!fs.existsSync(f)) continue;
+  new Function("window", fs.readFileSync(f, "utf8"))(liteWin);
+}
+const DETAILS = liteWin.MB_DETAILS || {};
+const liteCount = (liteWin.RECIPES_LITE || []).length;
+for (const r of (liteWin.RECIPES_LITE || [])) {
+  const d = DETAILS[r.id] || {};
+  RECIPES.push({
+    id: r.id, name: r.name, emoji: r.emoji, cats: r.cats || [], cuisine: r.cuisine,
+    time: r.time, serves: r.serves, ing: r.ing || [], safety: r.safety,
+    desc: d.desc || "", steps: (d.methods && d.methods[0] && d.methods[0].steps) || [],
+    methods: d.methods || [],
+  });
+}
 const ing = Object.fromEntries(ING.map((i) => [i.id, i]));
 
 const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -126,4 +148,4 @@ fs.writeFileSync("sitemap.xml",
   urls.map((u) => `  <url><loc>${u}</loc><lastmod>${TODAY}</lastmod><changefreq>monthly</changefreq><priority>${u === BASE + "/" ? "1.0" : "0.7"}</priority></url>`).join("\n") +
   "\n</urlset>\n");
 fs.writeFileSync("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
-console.log(`generated ${RECIPES.length} pages, ${urls.length} sitemap urls`);
+console.log(`generated ${RECIPES.length} pages (${liteCount} new lite), ${urls.length} sitemap urls`);
