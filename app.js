@@ -5,7 +5,7 @@
   var ING = window.INGREDIENTS || [];
   var RECIPES = window.RECIPES || [];
   var STAPLES = { salt: 1, pepper: 1, oil: 1, water: 1 };
-  var CATS = ["فطار", "غدا", "عشا", "حلويات"];
+  var CATS = ["فطار", "غدا", "عشا", "حلويات", "مشروبات", "سلطات", "مقبلات", "عجين", "عزومة"];
 
   var LS_PICK = "matbakhy.picked.v1";
   var LS_FAV = "matbakhy.favs.v1";
@@ -56,7 +56,41 @@
   window.MB_shopCount = function () { return shop.length; };
   window.MB_refresh = function () { try { renderMine(); renderBrowse(); } catch (e) {} };
   window.MB_toast = function (msg) { try { toast(msg); } catch (e) {} };
+  /* وصفات جديدة: فهرس خفيف + تفاصيل بتتحمّل عند الفتح */
+  var CHUNK_CACHE = {};
+  (function mergeLite() {
+    var L = window.RECIPES_LITE || [];
+    L.forEach(function (r) {
+      if (recById[r.id]) return;
+      r.__lite = true;
+      RECIPES.push(r);
+      recById[r.id] = r;
+    });
+  })();
+  function loadDetails(r) {
+    var ch = r.ch || 1;
+    if (!CHUNK_CACHE[ch]) {
+      CHUNK_CACHE[ch] = new Promise(function (res, rej) {
+        var s = document.createElement("script");
+        s.src = "data-new-" + ch + ".js";
+        s.onload = function () {
+          var d = (window.MB_DETAILS || {})[r.id];
+          if (d) { r.desc = d.desc || r.desc || ""; r.methods = d.methods; r.steps = d.steps || []; r.desc = d.desc || r.desc; }
+          res(true);
+        };
+        s.onerror = function () { rej(new Error("مش قادر أحمّل تفاصيل الوصفة")); };
+        document.head.appendChild(s);
+      });
+    }
+    return CHUNK_CACHE[ch].then(function () {
+      var d = (window.MB_DETAILS || {})[r.id];
+      if (d) { r.desc = d.desc || r.desc || ""; r.methods = d.methods; r.steps = d.steps || []; }
+      return r;
+    });
+  }
+
   RECIPES.forEach(function (r) {
+    if (r.__lite) return;
     if (!r.methods || !r.methods.length) {
       r.methods = [{ name: "الطريقة الأساسية", time: r.time, serves: r.serves, steps: r.steps || [] }];
     }
@@ -146,6 +180,7 @@
   }
   function isLight(r) { return (r.kcal || kcalEstimate(r)) <= 450; }
   function needsOven(r) {
+    if (r.oven !== undefined) return !!r.oven;
     var txt = (r.methods || []).map(function (m) { return (m.steps || []).join(" "); }).join(" ");
     return /فرن|شواية|شوّح|صينية/.test(txt);
   }
@@ -248,10 +283,15 @@
   }
 
   /* ---------- cards ---------- */
+  function hueOf(id) {
+    var h = 0;
+    for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 360;
+    return h;
+  }
   function thumbHTML(r) {
     return r.img
       ? '<span class="rc-tile has-img"><img class="rc-thumb" src="' + r.img + '" alt="' + r.name + '" loading="lazy" decoding="async"></span>'
-      : '<span class="rc-tile">' + r.emoji + "</span>";
+      : '<span class="rc-tile cat-tile" style="--h:' + hueOf(r.id) + '"><span class="ct-em">' + r.emoji + "</span></span>";
   }
 
   function cardHTML(r) {
@@ -363,9 +403,30 @@
   /* ---------- recipe ---------- */
   var servState = {};
   var methodSel = {};
+  function showRecipeSkeleton(r) {
+    var t = r.emoji || "🍽️";
+    $("#recipeBody").innerHTML =
+      '<div class="rp-hero">' +
+        (r.img ? '<img class="rp-photo" src="' + r.img + '" alt="' + r.name + '">' : '<div class="rp-emoji">' + t + "</div>") +
+        '<h1 class="rp-title">' + r.name + "</h1>" +
+        '<div class="rp-meta"><span class="meta-pill">' + num(r.time) + ' دقيقة</span><span class="meta-pill">' + num(r.serves) + ' أفراد</span>' +
+        (r.cuisine ? '<span class="meta-pill">' + r.cuisine + "</span>" : "") + "</div></div>" +
+      '<div class="block"><h3>بنجهّز المقادير…</h3><div class="skel-row"></div><div class="skel-row"></div><div class="skel-row short"></div></div>' +
+      '<div class="block"><h3>الخطوات</h3><div class="skel-row"></div><div class="skel-row"></div><div class="skel-row short"></div></div>';
+    window.scrollTo(0, 0);
+  }
+
   function openRecipe(id, push) {
     var r = recById[id] || composedCache[id];
     if (!r) return;
+    if (r.__lite && (!r.methods || !r.methods[0] || !(r.methods[0].steps || []).length)) {
+      showRecipeSkeleton(r);
+      show("recipe");
+      loadDetails(r).then(function () { openRecipe(id, push); }).catch(function () {
+        $("#recipeBody").innerHTML = '<div class="empty"><span class="big">😕</span>مش قادر أحمّل الوصفة دلوقتي. اتأكد إن فيه نت وجرّب تاني.</div>';
+      });
+      return;
+    }
     if (!recById[id]) recById[id] = r;
     var mi = methodSel[id] || 0;
     if (mi >= r.methods.length) mi = 0;
@@ -377,7 +438,7 @@
     var miss = a.miss;
 
     var html = '<div class="rp-hero">' +
-      (r.img ? '<img class="rp-photo" src="' + r.img + '" alt="' + r.name + '">' : '<div class="rp-emoji">' + r.emoji + "</div>") +
+      (r.img ? '<img class="rp-photo" src="' + r.img + '" alt="' + r.name + '">' : '<div class="rp-emoji cat-tile" style="--h:' + hueOf(r.id) + '"><span class="ct-em">' + r.emoji + "</span></div>") +
       '<h1 class="rp-title">' + r.name + "</h1>" +
       (r.desc ? '<p class="rp-desc">' + r.desc + "</p>" : "") +
       '<div class="rp-meta"><span class="meta-pill">' + num(m.time) + " دقيقة</span>" +
@@ -453,7 +514,7 @@
         r.ing.map(function (it) {
           var nm = ingById[it.id] ? ingById[it.id].name : it.id;
           return "• " + nm + ": " + qtyText(it, factor);
-        }).join("\n") + "\n\n" + location.origin + "/" + r.id;
+        }).join("\n") + "\n\n" + (r.__lite ? location.origin + "/#/r/" + r.id : location.origin + "/" + r.id);
       if (navigator.share) navigator.share({ title: r.name, text: text }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast("اتنسخت الوصفة"); });
     };

@@ -79,6 +79,7 @@
   w.SAFETY = { raw: RAW, worst: worst };
 
   RECIPES.forEach(function (r) {
+    if (r.__lite) return; // الوصفات الجديدة بتيجي بخطواتها وحسبة السلامة جاهزة
     if (!r.methods || !r.methods.length) {
       r.methods = [{ name: "الطريقة الأساسية", time: r.time, serves: r.serves, steps: (r.steps || []).slice() }];
     }
