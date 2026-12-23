@@ -243,24 +243,74 @@
   }
 
   /* ---------- picker ---------- */
+  /* مجموعات المكوّنات: زرار واحد لكل مجموعة، بيتفتح ويقفل */
+  var PICK_GROUPS = [
+    { id: "veg",     name: "خضروات",           emoji: "🥬" },
+    { id: "meat",    name: "لحوم",             emoji: "🥩" },
+    { id: "chicken", name: "فراخ",             emoji: "🍗" },
+    { id: "fish",    name: "سمك وجمبري",       emoji: "🐟" },
+    { id: "dairy",   name: "ألبان وأجبان",     emoji: "🧀" },
+    { id: "legumes", name: "بقوليات وحبوب",    emoji: "🫘" },
+    { id: "spices",  name: "توابل وأعشاب",     emoji: "🌿" },
+    { id: "bakery",  name: "عجين ومخبوزات",    emoji: "🫓" },
+    { id: "pantry",  name: "علب وتلاجة",       emoji: "🥫" },
+    { id: "fruit",   name: "فواكه",            emoji: "🍎" },
+    { id: "nuts",    name: "مكسرات",           emoji: "🥜" }
+  ];
+  var GROUP_OF = {};
+  (function () {
+    function put(g, ids) { ids.split(" ").forEach(function (i) { GROUP_OF[i] = g; }); }
+    put("meat", "meat minced veal lamb liver sausage hotdog basturma mombar_casing");
+    put("chicken", "chicken pigeon");
+    put("fish", "fish fishfillet seabream mullet sardines shrimp squid tuna herring");
+    put("dairy", "milk yogurt cream cheese roumi mozzarella butter ghee cheddar parmesan creamcheese labneh condensed tahini");
+    put("legumes", "lentils yellowlentils fava foul beans lubia chickpeas rice pasta lisan vermicelli bulgur couscous noodles fino oats starch");
+    put("spices", "cumin drycoriander spices chili cinnamon mint vanilla cardamom bayleaf nutmeg mustard soy paprika turmeric zaatar sumac pomegranate");
+    put("bakery", "flour semolina yeast bakingpowder reqaq qatayef kunafa biscuit bread");
+    put("pantry", "tomato_paste vinegar stock sugar honey oil olive_oil water salt pepper mayo ketchup chocolate cocoa gelatin foodcolor molokhia_frozen olives");
+    put("fruit", "lemon strawberry mango dates raisins coconut tamarind karkade");
+    put("nuts", "nuts sesame pine_nuts");
+  })();
+  function groupOf(i) {
+    if (GROUP_OF[i.id]) return GROUP_OF[i.id];
+    if (i.cat === "خضار") return "veg";
+    if (i.cat === "ألبان") return "dairy";
+    if (i.cat === "توابل") return "spices";
+    if (i.cat === "حلويات") return "pantry";
+    if (i.cat === "نشويات") return "legumes";
+    if (i.cat === "بروتين") return "meat";
+    return "pantry";
+  }
+  var openGroups = {};
   function renderPicker() {
     var q = norm($("#ingSearch").value);
-    var groups = {};
+    var byGroup = {};
     ING.forEach(function (i) {
       if (STAPLES[i.id]) return;
       if (q && norm(i.name).indexOf(q) < 0) return;
-      (groups[i.cat] = groups[i.cat] || []).push(i);
+      var g = groupOf(i);
+      (byGroup[g] = byGroup[g] || []).push(i);
     });
-    var order = ["خضار", "بروتين", "نشويات", "ألبان", "توابل", "حلويات", "أساسيات"];
-    var cats = order.filter(function (c) { return groups[c]; })
-      .concat(Object.keys(groups).filter(function (c) { return order.indexOf(c) < 0; }));
-    var html = cats.map(function (cat) {
-      return '<div class="group"><p class="group-title">' + cat + '</p><div class="chips">' +
-        groups[cat].map(function (i) {
-          return '<button class="chip' + (picked[i.id] ? " on" : "") + '" data-ing="' + i.id + '">' +
-            '<span class="em">' + (i.emoji || "•") + '</span><span>' + i.name + '</span></button>';
-        }).join("") + "</div></div>";
-    }).join("");
+    var html = "";
+    PICK_GROUPS.forEach(function (g) {
+      var items = byGroup[g.id];
+      if (!items || !items.length) return;
+      var sel = items.filter(function (i) { return picked[i.id]; }).length;
+      var isOpen = q ? true : !!openGroups[g.id];
+      html += '<div class="pgroup' + (isOpen ? " open" : "") + '" data-group="' + g.id + '">' +
+        '<button class="pgroup-btn" data-gtoggle="' + g.id + '" aria-expanded="' + (isOpen ? "true" : "false") + '">' +
+          '<span class="pg-em">' + g.emoji + "</span>" +
+          '<span class="pg-name">' + g.name + "</span>" +
+          (sel ? '<span class="pg-count">' + num(sel) + "</span>" : "") +
+          '<span class="pg-chev" aria-hidden="true">' + (isOpen ? "−" : "+") + "</span>" +
+        "</button>" +
+        '<div class="pgroup-body"' + (isOpen ? "" : " hidden") + '><div class="chips">' +
+          items.map(function (i) {
+            return '<button class="chip' + (picked[i.id] ? " on" : "") + '" data-ing="' + i.id + '">' +
+              '<span class="em">' + (i.emoji || "•") + '</span><span>' + i.name + "</span></button>";
+          }).join("") +
+        "</div></div></div>";
+    });
     $("#ingGroups").innerHTML = html || '<div class="empty"><span class="big">🔍</span>مفيش مكوّن بالاسم دا. جرّب كلمة تانية.</div>';
     updatePickBar();
   }
@@ -274,11 +324,11 @@
     });
     var info = $("#pickInfo");
     if (!ids.length) {
-      info.innerHTML = "<b>لسه مختارتش حاجة</b><br>علّم على مكونات البيت";
+      info.innerHTML = "<b>لسه مختارتش حاجة</b><span class=\"pick-sub\">علّم على مكونات البيت</span>";
     } else {
-      info.innerHTML = "<b>" + num(ids.length) + " مكوّن مختار</b> · " +
+      info.innerHTML = "<b>" + num(ids.length) + " مكوّن مختار</b><span class=\"pick-sub\">" +
         (ready ? num(ready) + " أكلة جاهزة" : "مفيش أكلة كاملة") +
-        (near ? " · " + num(near) + " ناقصها حاجة" : "");
+        (near ? " · " + num(near) + " ناقصها حاجة" : "") + "</span>";
     }
   }
 
@@ -938,6 +988,18 @@
   $("#ingSearch").addEventListener("input", renderPicker);
 
   $("#ingGroups").addEventListener("click", function (e) {
+    var gb = e.target.closest("[data-gtoggle]");
+    if (gb) {
+      var gid = gb.dataset.gtoggle;
+      openGroups[gid] = !openGroups[gid];
+      var box = gb.parentNode;
+      var body = box.querySelector(".pgroup-body");
+      box.classList.toggle("open", !!openGroups[gid]);
+      gb.setAttribute("aria-expanded", openGroups[gid] ? "true" : "false");
+      if (body) body.hidden = !openGroups[gid];
+      gb.querySelector(".pg-chev").textContent = openGroups[gid] ? "−" : "+";
+      return;
+    }
     var b = e.target.closest("[data-ing]");
     if (!b) return;
     var id = b.dataset.ing;
@@ -945,7 +1007,23 @@
     b.classList.toggle("on", !!picked[id]);
     save(LS_PICK, pickedIds());
     updatePickBar();
+    refreshGroupCounts();
   });
+  function refreshGroupCounts() {
+    $$("#ingGroups .pgroup").forEach(function (box) {
+      var gid = box.dataset.group;
+      var sel = 0;
+      box.querySelectorAll("[data-ing]").forEach(function (c) { if (picked[c.dataset.ing]) sel++; });
+      var btn = box.querySelector(".pgroup-btn");
+      var cnt = btn.querySelector(".pg-count");
+      if (sel && !cnt) {
+        cnt = document.createElement("span");
+        cnt.className = "pg-count";
+        btn.insertBefore(cnt, btn.querySelector(".pg-chev"));
+      }
+      if (cnt) { if (sel) cnt.textContent = sel; else cnt.remove(); }
+    });
+  }
 
   $("#showResultsBtn").onclick = function () {
     if (!pickedIds().length) { toast("علّم على مكوّن واحد على الأقل"); return; }
