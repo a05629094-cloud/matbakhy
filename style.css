@@ -309,3 +309,5 @@ html[data-theme="dark"] .toast{color:#0c1813}
 .album-item img{width:100%;height:96px;object-fit:cover;display:block}
 .album-item span{display:block;font-size:10px;color:var(--muted);padding:4px 6px}
 .album-item button{position:absolute;top:4px;left:4px;border:0;background:rgba(0,0,0,.45);color:#fff;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer}
+.rc-tile.has-img{padding:0;overflow:hidden;background:var(--surface-2)}
+.rc-thumb{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
