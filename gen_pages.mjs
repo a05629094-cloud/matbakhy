@@ -111,7 +111,7 @@ html[data-theme="dark"] .st-cta{color:#0c1813}
   ${o.safety}
   ${o.methods}
   <div class="block"><h3>أكلات تانية تعجبك</h3><div class="st-rel">${o.rel}</div></div>
-  <p class="credit">مطبخي · إعداد: علي أحمد · <a href="/about">عن مطبخي</a> · <a href="/faq">أسئلة شائعة</a> · <a href="/contact">اتصل بنا</a> · <a href="/privacy">الخصوصية</a></p>
+  <p class="credit">مطبخي · إعداد: علي أحمد · <a href="/all">كل الأكلات</a> · <a href="/about">عن مطبخي</a> · <a href="/faq">أسئلة شائعة</a> · <a href="/contact">اتصل بنا</a> · <a href="/privacy">الخصوصية</a></p>
 </div>
 </body>
 </html>
@@ -145,11 +145,70 @@ for (const r of RECIPES) {
   }));
 }
 
+// ---- صفحة فهرس "كل الأكلات": روابط <a href> ثابتة لكل وصفة، عشان الزحف والفهرسة ----
+const arNum = (n) => String(n).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+const allSorted = RECIPES.slice().sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "ar"));
+const allLinks = allSorted.map((r) => `      <li><a href="/${r.id}">${esc(r.name)}</a></li>`).join("\n");
+const nAll = allSorted.length;
+fs.writeFileSync("all.html", `<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>كل الأكلات — ${arNum(nAll)} وصفة بالعامية المصرية | مطبخي</title>
+<meta name="description" content="فهرس كل أكلات مطبخي: ${arNum(nAll)} وصفة مصرية وعربية وعالمية، كل واحدة بصفحة كاملة فيها المقادير والخطوات بالعامية المصرية.">
+<link rel="canonical" href="${BASE}/all">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#123f2c">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="مطبخي">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="كل الأكلات — ${arNum(nAll)} وصفة | مطبخي">
+<meta property="og:description" content="فهرس كل أكلات مطبخي: ${arNum(nAll)} وصفة، كل واحدة بصفحة كاملة فيها المقادير والخطوات.">
+<meta property="og:url" content="${BASE}/all">
+<meta property="og:image" content="${BASE}/icon-512.png">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/pages.css">
+<style>
+.all-list{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:2px 20px;font-size:15px;line-height:2.1}
+.all-list a{text-decoration:none;display:block;padding:2px 0;border-bottom:1px solid var(--line,#e6e6e6)}
+.all-list a:hover{text-decoration:underline}
+@media (max-width:520px){.all-list{grid-template-columns:1fr 1fr;font-size:14px}}
+</style>
+<script>try{var t=localStorage.getItem('mb-theme')||localStorage.getItem('theme');if(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+</head>
+<body>
+<div class="pg-wrap">
+  <a class="pg-brand" href="/"><img src="/icon-192.png" alt="أيقونة مطبخي" width="30" height="30">مطبخي</a>
+  <nav class="pg-nav" aria-label="روابط الموقع">
+    <a href="/all" aria-current="page">كل الأكلات</a>
+    <a href="/about">عن مطبخي</a>
+    <a href="/faq">أسئلة شائعة</a>
+    <a href="/contact">اتصل بنا</a>
+    <a href="/privacy">الخصوصية</a>
+  </nav>
+  <h1>كل الأكلات</h1>
+  <p class="pg-lede">فهرس كامل لوصفات مطبخي: ${arNum(nAll)} أكلة، كل واحدة بصفحة فيها المقادير بعدد الأفراد وخطوات العمل بالعامية المصرية. اضغط على اسم الأكلة تفتح صفحتها، أو ارجع <a href="/">للتطبيق</a> وتختار من المكوّنات اللي عندك.</p>
+  <ul class="all-list">
+${allLinks}
+  </ul>
+  <div class="pg-foot">
+    <p style="margin:0"><a href="/">افتح مطبخي</a> · <a href="/all">كل الأكلات</a> · <a href="/about">عن مطبخي</a> · <a href="/faq">أسئلة شائعة</a> · <a href="/contact">اتصل بنا</a> · <a href="/privacy">سياسة الخصوصية</a></p>
+    <p style="margin:8px 0 0">مطبخي — أكل البيت من مكوّنات عندك. إعداد: علي أحمد.</p>
+  </div>
+</div>
+</body>
+</html>
+`);
+
 const STATIC_PAGES = ["about", "faq", "contact", "privacy"];
 fs.writeFileSync("sitemap.xml",
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map((u) => `  <url><loc>${u}</loc><lastmod>${TODAY}</lastmod><changefreq>monthly</changefreq><priority>${u === BASE + "/" ? "1.0" : "0.7"}</priority></url>`).join("\n") +
   "\n" +
+  `  <url><loc>${BASE}/all</loc><lastmod>${TODAY}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>\n` +
   STATIC_PAGES.map((p) => `  <url><loc>${BASE}/${p}</loc><lastmod>${TODAY}</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>`).join("\n") +
   "\n</urlset>\n");
 fs.writeFileSync("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
